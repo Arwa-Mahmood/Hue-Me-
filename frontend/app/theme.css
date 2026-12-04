@@ -1,0 +1,280 @@
+/* Hue&Me colour tokens, shared by every page.
+   Pages use these var(--hm-*) names instead of raw colours, so the accessibility settings
+   (lib/accessibility.ts) can switch the whole app by setting attributes on <html>:
+     data-theme="night"    night theme
+     data-contrast="high"  high contrast (can be combined with either theme)
+   Swatch colours (skin shades, saved colours, product shades) are user data and never change. */
+
+:root {
+  /* Text */
+  --hm-ink: #3A1F1A;
+  --hm-soft-ink: #4A3430;
+  --hm-muted: #7A6560;
+  --hm-placeholder: #9A8285;
+  --hm-warm-text: #8A5A4A;
+
+  /* Lines */
+  --hm-line: #EAD7D6;
+  --hm-line-strong: #DCC8C8;
+  --hm-line-dashed: #D9BFC6;
+
+  /* Page and glass cards */
+  --hm-page-bg: #FBEFEA;
+  --hm-page-image: url("/me/bg.jpg");
+  --hm-page-image-small: url("/me/bg-small.jpg");
+  --hm-surface: rgba(255, 255, 255, 0.42);
+  --hm-surface-line: rgba(255, 255, 255, 0.6);
+  --hm-surface-shadow: 0 12px 32px rgba(120, 80, 110, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --hm-surface-blur: blur(14px) saturate(160%);
+  --hm-surface-soft: rgba(255, 255, 255, 0.6);
+  --hm-tint: rgba(253, 238, 242, 0.45);
+  --hm-raised: #FFFFFF;
+  --hm-popover: #FFFCFB;
+  --hm-popover-shadow: 0 18px 40px rgba(90, 50, 70, 0.22);
+
+  /* Form fields */
+  --hm-field: rgba(255, 238, 243, 0.72);
+  --hm-field-focus: #FFF6F9;
+  --hm-field-line: #EBCFD7;
+
+  /* Brand pink and interaction */
+  --hm-pink: #F2A7BE;
+  --hm-pink-hover: #EC95B0;
+  --hm-on-pink: #3A1F1A;
+  --hm-pink-shadow: rgba(236, 149, 176, 0.3);
+  --hm-pill: #FBDDE6;
+  --hm-chip: #FFF7F9;
+  --hm-hover: rgba(242, 167, 190, 0.15);
+  --hm-selected: #FCE6EC;
+  --hm-selected-strong: #F9CFDB;
+  --hm-selected-line: #E9A9BC;
+  --hm-accent: #E39AB3;
+  --hm-focus: #C96A8A;
+  --hm-focus-ring: rgba(242, 167, 190, 0.25);
+
+  /* Messages and links */
+  --hm-danger: #B43B52;
+  --hm-danger-bg: #FBE3EA;
+  --hm-error: #9E2A3F;
+  --hm-error-bg: #FDE7EC;
+  --hm-error-line: #EDB3C1;
+  --hm-ok-bg: #FFF3EC;
+  --hm-ok-line: #EBD3C4;
+  --hm-link: #B4697A;
+  --hm-link-hover: #9E4F62;
+
+  /* Decoration */
+  --hm-banner: linear-gradient(90deg, #F9DDD3 0%, #F5B8CF 38%, #E9C1EA 70%, #CED6F7 100%);
+  --hm-avatar: radial-gradient(circle at 35% 30%, #FBD3DF, #F4B3C9);
+  --hm-avatar-shadow: 0 8px 22px rgba(170, 100, 120, 0.22);
+  --hm-swatch-edge: rgba(58, 31, 26, 0.55);
+  --hm-swatch-inset: rgba(58, 31, 26, 0.1);
+
+  /* Success messages */
+  --hm-success: #2F6B3F;
+  --hm-success-bg: rgba(226, 245, 231, 0.85);
+  --hm-success-line: #BFE0C8;
+
+  /* Admin page: top bar, role badge, product preview card */
+  --hm-bar: rgba(255, 255, 255, 0.32);
+  --hm-bar-line: rgba(255, 255, 255, 0.7);
+  --hm-badge: #4A2A22;
+  --hm-on-badge: #F8E7DB;
+  --hm-preview: linear-gradient(170deg, rgba(255, 255, 255, 0.92), rgba(250, 246, 255, 0.86));
+  --hm-preview-line: rgba(255, 255, 255, 0.9);
+  --hm-skeleton: #EAE3E5;
+}
+
+/* Night: deep plum background, light text, same pink accent */
+:root[data-theme="night"] {
+  --hm-ink: #F6E9EC;
+  --hm-soft-ink: #E8D6DA;
+  --hm-muted: #BFA7AE;
+  --hm-placeholder: #9C8790;
+  --hm-warm-text: #E7B9A8;
+
+  --hm-line: #4A3540;
+  --hm-line-strong: #5C4350;
+  --hm-line-dashed: #6E5260;
+
+  --hm-page-bg: #1C1317;
+  --hm-page-image: linear-gradient(rgba(28, 19, 23, 0.86), rgba(28, 19, 23, 0.86)), url("/me/bg.jpg");
+  --hm-page-image-small: linear-gradient(rgba(28, 19, 23, 0.86), rgba(28, 19, 23, 0.86)), url("/me/bg-small.jpg");
+  --hm-surface: rgba(44, 30, 37, 0.72);
+  --hm-surface-line: rgba(255, 255, 255, 0.08);
+  --hm-surface-shadow: 0 12px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --hm-surface-soft: rgba(255, 255, 255, 0.06);
+  --hm-tint: rgba(255, 255, 255, 0.04);
+  --hm-raised: #2E2027;
+  --hm-popover: #2A1D23;
+  --hm-popover-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+
+  --hm-field: rgba(255, 255, 255, 0.06);
+  --hm-field-focus: rgba(255, 255, 255, 0.1);
+  --hm-field-line: #5C4350;
+
+  --hm-pink: #E996B0;
+  --hm-pink-hover: #F2A7BE;
+  --hm-on-pink: #2A1218;
+  --hm-pink-shadow: rgba(0, 0, 0, 0.35);
+  --hm-pill: #4A2D3A;
+  --hm-chip: rgba(255, 255, 255, 0.06);
+  --hm-hover: rgba(233, 150, 176, 0.14);
+  --hm-selected: #4E2F3D;
+  --hm-selected-strong: #5A3444;
+  --hm-selected-line: #B06C86;
+  --hm-accent: #E996B0;
+  --hm-focus: #F2A7BE;
+  --hm-focus-ring: rgba(233, 150, 176, 0.3);
+
+  --hm-danger: #FF8FA3;
+  --hm-danger-bg: rgba(255, 143, 163, 0.12);
+  --hm-error: #FFB3C0;
+  --hm-error-bg: rgba(255, 143, 163, 0.12);
+  --hm-error-line: #8C4155;
+  --hm-ok-bg: rgba(255, 255, 255, 0.06);
+  --hm-ok-line: #5C4350;
+  --hm-link: #F0A3B6;
+  --hm-link-hover: #FFC2D0;
+
+  --hm-banner: linear-gradient(90deg, #5A3A35 0%, #6E3550 38%, #563A66 70%, #36406A 100%);
+  --hm-avatar: radial-gradient(circle at 35% 30%, #7A4458, #5E3245);
+  --hm-avatar-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+  --hm-swatch-edge: rgba(255, 255, 255, 0.55);
+  --hm-swatch-inset: rgba(255, 255, 255, 0.14);
+
+  --hm-success: #9EE0B0;
+  --hm-success-bg: rgba(158, 224, 176, 0.1);
+  --hm-success-line: #3D6B4B;
+
+  --hm-bar: rgba(28, 19, 23, 0.6);
+  --hm-bar-line: rgba(255, 255, 255, 0.08);
+  --hm-badge: #F2A7BE;
+  --hm-on-badge: #2A1218;
+  --hm-preview: linear-gradient(170deg, #33242B, #2B2030);
+  --hm-preview-line: rgba(255, 255, 255, 0.08);
+  --hm-skeleton: #4A3540;
+}
+
+/* High contrast (day): plain white, black text and borders, no see-through glass */
+:root[data-contrast="high"] {
+  --hm-ink: #000000;
+  --hm-soft-ink: #000000;
+  --hm-muted: #2B2B2B;
+  --hm-placeholder: #4D4D4D;
+  --hm-warm-text: #000000;
+  --hm-line: #000000;
+  --hm-line-strong: #000000;
+  --hm-line-dashed: #000000;
+  --hm-page-bg: #FFFFFF;
+  --hm-page-image: none;
+  --hm-page-image-small: none;
+  --hm-surface: #FFFFFF;
+  --hm-surface-line: #000000;
+  --hm-surface-shadow: none;
+  --hm-surface-blur: none;
+  --hm-surface-soft: #FFFFFF;
+  --hm-tint: #FFFFFF;
+  --hm-raised: #FFFFFF;
+  --hm-popover: #FFFFFF;
+  --hm-popover-shadow: 0 0 0 2px #000000;
+  --hm-field: #FFFFFF;
+  --hm-field-focus: #FFFFFF;
+  --hm-field-line: #000000;
+  --hm-pink: #8A0F3C;
+  --hm-pink-hover: #6B0A2E;
+  --hm-on-pink: #FFFFFF;
+  --hm-pink-shadow: transparent;
+  --hm-pill: #FFFFFF;
+  --hm-chip: #FFFFFF;
+  --hm-hover: #EDEDED;
+  --hm-selected: #FFE14D;
+  --hm-selected-strong: #FFE14D;
+  --hm-selected-line: #000000;
+  --hm-accent: #000000;
+  --hm-focus: #0047FF;
+  --hm-focus-ring: rgba(0, 71, 255, 0.35);
+  --hm-danger: #A00020;
+  --hm-danger-bg: #FFE5EA;
+  --hm-error: #A00020;
+  --hm-error-bg: #FFFFFF;
+  --hm-error-line: #A00020;
+  --hm-ok-bg: #FFFFFF;
+  --hm-ok-line: #000000;
+  --hm-link: #000000;
+  --hm-link-hover: #000000;
+  --hm-banner: #000000;
+  --hm-avatar: #FFFFFF;
+  --hm-avatar-shadow: 0 0 0 2px #000000;
+  --hm-swatch-edge: #000000;
+  --hm-swatch-inset: #000000;
+  --hm-success: #005A1E;
+  --hm-success-bg: #FFFFFF;
+  --hm-success-line: #005A1E;
+  --hm-bar: #FFFFFF;
+  --hm-bar-line: #000000;
+  --hm-badge: #000000;
+  --hm-on-badge: #FFFFFF;
+  --hm-preview: #FFFFFF;
+  --hm-preview-line: #000000;
+  --hm-skeleton: #BDBDBD;
+}
+
+/* High contrast at night: black, white text and borders, yellow highlights */
+:root[data-theme="night"][data-contrast="high"] {
+  --hm-ink: #FFFFFF;
+  --hm-soft-ink: #FFFFFF;
+  --hm-muted: #E0E0E0;
+  --hm-placeholder: #BDBDBD;
+  --hm-warm-text: #FFFFFF;
+  --hm-line: #FFFFFF;
+  --hm-line-strong: #FFFFFF;
+  --hm-line-dashed: #FFFFFF;
+  --hm-page-bg: #000000;
+  --hm-surface: #000000;
+  --hm-surface-line: #FFFFFF;
+  --hm-surface-soft: #000000;
+  --hm-tint: #000000;
+  --hm-raised: #000000;
+  --hm-popover: #000000;
+  --hm-popover-shadow: 0 0 0 2px #FFFFFF;
+  --hm-field: #000000;
+  --hm-field-focus: #000000;
+  --hm-field-line: #FFFFFF;
+  --hm-pink: #FFE14D;
+  --hm-pink-hover: #FFF08A;
+  --hm-on-pink: #000000;
+  --hm-pill: #000000;
+  --hm-chip: #000000;
+  --hm-hover: #262626;
+  --hm-selected: #4D4300;
+  --hm-selected-strong: #4D4300;
+  --hm-selected-line: #FFE14D;
+  --hm-accent: #FFE14D;
+  --hm-focus: #FFE14D;
+  --hm-focus-ring: rgba(255, 225, 77, 0.4);
+  --hm-danger: #FF8A8A;
+  --hm-danger-bg: #330000;
+  --hm-error: #FF8A8A;
+  --hm-error-bg: #000000;
+  --hm-error-line: #FF8A8A;
+  --hm-ok-bg: #000000;
+  --hm-ok-line: #FFFFFF;
+  --hm-link: #FFE14D;
+  --hm-link-hover: #FFF08A;
+  --hm-banner: #FFFFFF;
+  --hm-avatar: #000000;
+  --hm-avatar-shadow: 0 0 0 2px #FFFFFF;
+  --hm-swatch-edge: #FFFFFF;
+  --hm-swatch-inset: #FFFFFF;
+  --hm-success: #7CFF9E;
+  --hm-success-bg: #000000;
+  --hm-success-line: #7CFF9E;
+  --hm-bar: #000000;
+  --hm-bar-line: #FFFFFF;
+  --hm-badge: #FFE14D;
+  --hm-on-badge: #000000;
+  --hm-preview: #000000;
+  --hm-preview-line: #FFFFFF;
+  --hm-skeleton: #5C5C5C;
+}

@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter, Young_Serif } from "next/font/google";
 import "./globals.css";
+import "./theme.css";
+import "./accessibility.css";
+import AccessibilityProvider from "@/components/accessibility/AccessibilityProvider";
+import ColourVisionFilters from "@/components/accessibility/ColourVisionFilters";
+import { APPLY_BEFORE_PAINT } from "@/lib/accessibility";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -34,8 +39,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} ${youngSerif.variable} h-full antialiased`}
+      // The accessibility script below sets attributes on <html> before React loads
+      suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: APPLY_BEFORE_PAINT }} />
+      </head>
+      <body className="min-h-full flex flex-col">
+        <ColourVisionFilters />
+        <AccessibilityProvider>{children}</AccessibilityProvider>
+      </body>
     </html>
   );
 }
