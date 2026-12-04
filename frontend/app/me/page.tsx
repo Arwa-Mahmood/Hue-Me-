@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { colornames as colorNameList } from "color-name-list";
 import { API_URL, ApiError, auth, clearSession, getToken } from "@/lib/api";
 import SpectrumPicker from "@/components/SpectrumPicker";
+import AccessibilityPanel from "@/components/accessibility/AccessibilityPanel";
 
 type Undertone = "warm" | "cool" | "neutral" | "olive";
 
@@ -73,6 +74,7 @@ export default function MePage() {
   const [user, setUser] = useState({ name: "", email: "" });
   const [authChecked, setAuthChecked] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(true);
+  const [accessibilityOpen, setAccessibilityOpen] = useState(false);
 
   const [skinHex, setSkinHex] = useState("#E0AC69");
   const [undertone, setUndertone] = useState<Undertone>("warm");
@@ -299,7 +301,7 @@ export default function MePage() {
       <div className="me-loading">
         Loading…
         <style>{`.me-loading{min-height:100vh;display:flex;align-items:center;justify-content:center;
-          background:#FBEFEA url("/me/bg-small.jpg") center/cover no-repeat;color:#7A6560;
+          background:var(--hm-page-bg) center/cover no-repeat;background-image:var(--hm-page-image-small);color:var(--hm-muted);
           font-family:var(--font-inter),system-ui,sans-serif;font-size:15px}`}</style>
       </div>
     );
@@ -571,10 +573,21 @@ export default function MePage() {
 
           {/* Settings & logout */}
           <section className="me-card me-settings">
-            <div className="me-setting">
+            <button
+              type="button"
+              className="me-setting me-setting-toggle"
+              onClick={() => setAccessibilityOpen((open) => !open)}
+              aria-expanded={accessibilityOpen}
+              aria-controls="accessibility-panel"
+            >
               <span>Accessibility</span>
-              <span className="me-pill">Coming soon</span>
-            </div>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+            </button>
+            {accessibilityOpen && (
+              <div id="accessibility-panel" className="me-setting-panel">
+                <AccessibilityPanel />
+              </div>
+            )}
             <div className="me-setting">
               <span>Privacy &amp; Data</span>
               <span className="me-muted">Selfies never stored</span>
@@ -591,33 +604,25 @@ export default function MePage() {
 
 const ME_STYLES = `
   .me-page {
-    --ink: #3A1F1A;
-    --muted: #7A6560;
-    --line: #EAD7D6;
-    --field: rgba(255, 238, 243, 0.72);
-    --field-line: #EBCFD7;
-    --pink: #F2A7BE;
-    --pink-hover: #EC95B0;
-    --pill: #FBDDE6;
-    --soft-ink: #4A3430;
     min-height: 100vh;
     min-height: 100dvh;
-    color: var(--ink);
+    color: var(--hm-ink);
     font-family: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
     font-size: 16px;
     line-height: 1.45;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    background: #FBEFEA url("/me/bg.jpg") center / cover no-repeat fixed;
+    background: var(--hm-page-bg) center / cover no-repeat fixed;
+    background-image: var(--hm-page-image);
     padding-bottom: 56px;
   }
   @media (max-width: 700px) {
-    .me-page { background-image: url("/me/bg-small.jpg"); background-attachment: scroll; }
+    .me-page { background-image: var(--hm-page-image-small); background-attachment: scroll; }
   }
   .me-page *, .me-page *::before, .me-page *::after { box-sizing: border-box; }
   .me-page :where(button, input, select) { font: inherit; color: inherit; }  /* :where keeps this reset weaker than the classes below */
   .me-page :where(button) { cursor: pointer; }
-  .me-page :focus-visible { outline: 2px solid #C96A8A; outline-offset: 2px; }
+  .me-page :focus-visible { outline: 2px solid var(--hm-focus); outline-offset: 2px; }
 
   /* Top bar */
   .me-topbar {
@@ -627,23 +632,23 @@ const ME_STYLES = `
   .me-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
   .me-logo {
     font-family: var(--font-young-serif), Georgia, serif;
-    font-size: 40px; line-height: 1; letter-spacing: -0.01em; color: var(--ink);
+    font-size: 40px; line-height: 1; letter-spacing: -0.01em; color: var(--hm-ink);
   }
   .me-pill {
     display: inline-flex; align-items: center; gap: 8px;
     padding: 6px 14px; border-radius: 999px;
-    background: var(--pill); color: var(--ink);
+    background: var(--hm-pill); color: var(--hm-ink);
     font-size: 15px; white-space: nowrap;
   }
   .me-lang { position: relative; display: flex; align-items: center; gap: 4px; font-size: 16px; }
   .me-lang select {
     appearance: none; -webkit-appearance: none;
     border: 0; background: transparent; padding: 11px 22px 11px 2px;
-    color: #8A5A4A; cursor: pointer;
+    color: var(--hm-warm-text); cursor: pointer;
   }
   .me-lang svg {
     position: absolute; right: 2px; width: 16px; height: 16px; pointer-events: none;
-    fill: none; stroke: #8A5A4A; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    fill: none; stroke: var(--hm-warm-text); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
   }
 
   .me-container { max-width: 920px; margin: 0 auto; padding: 24px 16px 0; display: flex; flex-direction: column; gap: 24px; }
@@ -654,21 +659,21 @@ const ME_STYLES = `
   .me-card {
     position: relative; isolation: isolate;
     border-radius: 26px;
-    background: rgba(255, 255, 255, 0.42);
-    border: 1px solid rgba(255, 255, 255, 0.6);
-    box-shadow: 0 12px 32px rgba(120, 80, 110, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    background: var(--hm-surface);
+    border: 1px solid var(--hm-surface-line);
+    box-shadow: var(--hm-surface-shadow);
   }
   .me-card::before {
     content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
-    -webkit-backdrop-filter: blur(14px) saturate(160%);
-    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: var(--hm-surface-blur);
+    backdrop-filter: var(--hm-surface-blur);
   }
 
   /* Profile card */
   .me-profile { overflow: hidden; }
   .me-banner {
     height: 88px;
-    background: linear-gradient(90deg, #F9DDD3 0%, #F5B8CF 38%, #E9C1EA 70%, #CED6F7 100%);
+    background: var(--hm-banner);
   }
   .me-profile-body {
     position: relative; display: flex; align-items: flex-end; gap: 18px;
@@ -678,20 +683,20 @@ const ME_STYLES = `
     position: absolute; left: 30px; top: -48px;
     width: 128px; height: 128px; border-radius: 50%;
     display: grid; place-items: center;
-    background: radial-gradient(circle at 35% 30%, #FBD3DF, #F4B3C9);
-    border: 6px solid #FFF7F7;
-    box-shadow: 0 8px 22px rgba(170, 100, 120, 0.22);
+    background: var(--hm-avatar);
+    border: 6px solid var(--hm-raised);
+    box-shadow: var(--hm-avatar-shadow);
     font-family: var(--font-young-serif), Georgia, serif;
-    font-size: 64px; line-height: 1; color: var(--ink);
+    font-size: 64px; line-height: 1; color: var(--hm-ink);
   }
   .me-who { flex: 1; min-width: 0; padding-top: 14px; }
   .me-name {
     margin: 0; font-family: var(--font-young-serif), Georgia, serif; font-weight: 400;
     font-size: 34px; line-height: 1.1; overflow-wrap: anywhere;
   }
-  .me-email { margin: 4px 0 0; color: var(--muted); font-size: 16px; overflow-wrap: anywhere; }
+  .me-email { margin: 4px 0 0; color: var(--hm-muted); font-size: 16px; overflow-wrap: anywhere; }
   .me-status { margin-bottom: 18px; }
-  .me-dot { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid rgba(58, 31, 26, 0.55); flex-shrink: 0; }
+  .me-dot { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--hm-swatch-edge); flex-shrink: 0; }
 
   /* Details card */
   .me-details-head {
@@ -699,28 +704,28 @@ const ME_STYLES = `
     padding: 30px 32px 22px; background: none; border: 0; text-align: left;
   }
   .me-h2 { display: block; font-family: var(--font-young-serif), Georgia, serif; font-size: 28px; line-height: 1.2; }
-  .me-sub { display: block; margin-top: 8px; font-size: 16px; color: var(--muted); }
+  .me-sub { display: block; margin-top: 8px; font-size: 16px; color: var(--hm-muted); }
   .me-toggle { flex-shrink: 0; width: 34px; height: 34px; margin-top: 2px; }
-  .me-toggle svg { width: 100%; height: 100%; fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; }
+  .me-toggle svg { width: 100%; height: 100%; fill: none; stroke: var(--hm-ink); stroke-width: 1.5; stroke-linecap: round; }
 
   .me-form { display: flex; flex-direction: column; padding: 0 32px 32px; }
   /* Each part of the form is its own calm block, separated by a thin line */
-  .me-section { padding: 30px 0 32px; border-top: 1px solid var(--line); }
+  .me-section { padding: 30px 0 32px; border-top: 1px solid var(--hm-line); }
   .me-label {
     margin: 0 0 18px; font-size: 13px; font-weight: 600;
-    letter-spacing: 0.12em; text-transform: uppercase; color: var(--soft-ink);
+    letter-spacing: 0.12em; text-transform: uppercase; color: var(--hm-soft-ink);
   }
-  .me-hint { margin: -10px 0 18px; font-size: 15px; color: var(--muted); }
-  .me-muted { color: var(--muted); font-size: 15px; }
+  .me-hint { margin: -10px 0 18px; font-size: 15px; color: var(--hm-muted); }
+  .me-muted { color: var(--hm-muted); font-size: 15px; }
 
   .me-input {
     width: 100%; height: 42px; padding: 0 14px;
-    background: var(--field); border: 1px solid var(--field-line); border-radius: 12px;
-    font-size: 16px; color: var(--ink); outline: none;
+    background: var(--hm-field); border: 1px solid var(--hm-field-line); border-radius: 12px;
+    font-size: 16px; color: var(--hm-ink); outline: none;
     transition: border-color .15s, box-shadow .15s, background .15s;
   }
-  .me-input::placeholder { color: #9A8285; }
-  .me-input:focus { background: #FFF6F9; border-color: #E39AB3; box-shadow: 0 0 0 3px rgba(242, 167, 190, 0.25); }
+  .me-input::placeholder { color: var(--hm-placeholder); }
+  .me-input:focus { background: var(--hm-field-focus); border-color: var(--hm-accent); box-shadow: 0 0 0 3px var(--hm-focus-ring); }
   .me-hex { max-width: 180px; font-variant-numeric: tabular-nums; }
 
   /* Skin swatches */
@@ -731,22 +736,22 @@ const ME_STYLES = `
   }
   .me-swatch-circle {
     position: relative; width: 64px; height: 64px; max-width: 100%; aspect-ratio: 1;
-    border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(58, 31, 26, 0.08);
+    border-radius: 50%; box-shadow: inset 0 0 0 1px var(--hm-swatch-inset);
     transition: transform .15s;
   }
   .me-swatch:hover .me-swatch-circle { transform: scale(1.05); }
-  .me-swatch.active .me-swatch-circle { box-shadow: 0 0 0 3px #FFF8F6, 0 0 0 5.5px var(--ink); }
+  .me-swatch.active .me-swatch-circle { box-shadow: 0 0 0 3px var(--hm-raised), 0 0 0 5.5px var(--hm-ink); }
   .me-check {
     position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 50%;
-    display: grid; place-items: center; background: var(--ink); border: 2px solid #FFF8F6;
+    display: grid; place-items: center; background: var(--hm-ink); border: 2px solid var(--hm-raised);
   }
-  .me-check svg { width: 13px; height: 13px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-  .me-swatch-name { font-size: 14px; color: var(--ink); text-align: center; line-height: 1.2; }
+  .me-check svg { width: 13px; height: 13px; fill: none; stroke: var(--hm-raised); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .me-swatch-name { font-size: 14px; color: var(--hm-ink); text-align: center; line-height: 1.2; }
   .me-swatch.active .me-swatch-name { font-weight: 600; }
   @media (min-width: 761px) { .me-swatch-name { white-space: nowrap; } }
 
   .me-hex-row { display: flex; align-items: center; gap: 14px; margin-top: 26px; }
-  .me-hex-caption { font-size: 15px; color: var(--muted); margin-right: 4px; }
+  .me-hex-caption { font-size: 15px; color: var(--hm-muted); margin-right: 4px; }
   /* Spectrum picker tile + panel styles are shared, in app/globals.css ("Spectrum picker").
      The details card sits above the cards after it, so an open picker is never covered. */
   .me-details { z-index: 2; }
@@ -754,25 +759,25 @@ const ME_STYLES = `
   /* Undertone segmented control */
   .me-segment {
     display: grid; grid-template-columns: repeat(4, 1fr); max-width: 560px;
-    padding: 4px; border: 1px solid #DCC8C8; border-radius: 999px; background: rgba(255, 255, 255, 0.5);
+    padding: 4px; border: 1px solid var(--hm-line-strong); border-radius: 999px; background: var(--hm-surface-soft);
   }
   .me-segment button {
     height: 46px; border: 1px solid transparent; border-radius: 999px; background: none;
     font-size: 17px; text-transform: capitalize; transition: background .15s;
   }
-  .me-segment button:hover { background: rgba(242, 167, 190, 0.15); }
-  .me-segment button.active { background: #F9CFDB; border-color: #E9A9BC; }
+  .me-segment button:hover { background: var(--hm-hover); }
+  .me-segment button.active { background: var(--hm-selected-strong); border-color: var(--hm-selected-line); }
 
   /* Search + colour pills */
   .me-search { position: relative; }
   .me-search svg {
     position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px;
-    fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round;
+    fill: none; stroke: var(--hm-ink); stroke-width: 1.8; stroke-linecap: round;
   }
   .me-search .me-input { height: 50px; padding-left: 48px; border-radius: 999px; }
   .me-search input::-webkit-search-cancel-button { cursor: pointer; }
 
-  .me-count { margin: 14px 0 0; font-size: 14px; color: var(--muted); }
+  .me-count { margin: 14px 0 0; font-size: 14px; color: var(--hm-muted); }
   /* Results scroll inside this box, so a search with hundreds of matches doesn't flood the page */
   .me-pills {
     display: flex; flex-wrap: wrap; align-content: flex-start; gap: 10px;
@@ -783,58 +788,58 @@ const ME_STYLES = `
   .me-shade {
     display: inline-flex; align-items: center; gap: 8px;
     height: 40px; padding: 0 14px 0 10px; border-radius: 999px;
-    border: 1.5px solid var(--field-line); background: rgba(255, 255, 255, 0.66);
+    border: 1.5px solid var(--hm-field-line); background: var(--hm-surface-soft);
     font-size: 15px; white-space: nowrap; transition: border-color .12s, background .12s;
   }
-  .me-shade:hover { border-color: #E39AB3; background: #FFF7F9; }
-  .me-shade.selected { border-color: var(--ink); background: #FCE6EC; font-weight: 600; }
-  .me-shade-hex { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 400; }
+  .me-shade:hover { border-color: var(--hm-accent); background: var(--hm-chip); }
+  .me-shade.selected { border-color: var(--hm-ink); background: var(--hm-selected); font-weight: 600; }
+  .me-shade-hex { font-size: 12.5px; color: var(--hm-muted); font-variant-numeric: tabular-nums; font-weight: 400; }
   .me-more {
     height: 40px; padding: 0 16px; border-radius: 999px;
-    border: 1.5px dashed #D9BFC6; background: transparent; color: var(--soft-ink); font-size: 14px;
+    border: 1.5px dashed var(--hm-line-dashed); background: transparent; color: var(--hm-soft-ink); font-size: 14px;
   }
-  .me-more:hover { background: rgba(255, 255, 255, 0.6); }
+  .me-more:hover { background: var(--hm-surface-soft); }
 
   /* "Selected shade" sits in its own soft panel so it reads as one step */
   .me-selected {
     display: grid; grid-template-columns: 1fr 46px 130px auto;
     gap: 12px; align-items: center; margin-top: 26px;
     padding: 18px 18px 20px; border-radius: 16px;
-    background: rgba(253, 238, 242, 0.45); border: 1px solid var(--line);
+    background: var(--hm-tint); border: 1px solid var(--hm-line);
   }
-  .me-selected-label { grid-column: 1 / -1; font-size: 15px; color: var(--muted); }
+  .me-selected-label { grid-column: 1 / -1; font-size: 15px; color: var(--hm-muted); }
   .me-selected .me-hex { max-width: none; }
   .me-add {
     height: 42px; padding: 0 18px; border: 0; border-radius: 10px;
-    background: var(--pink); color: var(--ink); font-size: 17px; white-space: nowrap;
-    box-shadow: 0 4px 10px rgba(236, 149, 176, 0.25); transition: background .15s;
+    background: var(--hm-pink); color: var(--hm-on-pink); font-size: 17px; white-space: nowrap;
+    box-shadow: 0 4px 10px var(--hm-pink-shadow); transition: background .15s;
   }
-  .me-add:hover { background: var(--pink-hover); }
+  .me-add:hover { background: var(--hm-pink-hover); }
 
   .me-saved { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
   .me-chip {
     display: inline-flex; align-items: center; gap: 8px;
     padding: 6px 6px 6px 12px; border-radius: 999px;
-    background: #FFF7F9; border: 1px solid var(--field-line); font-size: 15px;
+    background: var(--hm-chip); border: 1px solid var(--hm-field-line); font-size: 15px;
   }
-  .me-chip-hex { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .me-chip-hex { color: var(--hm-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
   .me-chip button {
     width: 36px; height: 36px; margin: -4px -2px -4px 0; border-radius: 50%; border: 0; background: none;
-    color: #B43B52; font-size: 18px; line-height: 1;
+    color: var(--hm-danger); font-size: 18px; line-height: 1;
   }
-  .me-chip button:hover { background: #FBE3EA; }
+  .me-chip button:hover { background: var(--hm-danger-bg); }
 
   .me-note { margin: 0 0 16px; padding: 12px 14px; border-radius: 12px; font-size: 15px; }
-  .me-error { color: #9E2A3F; background: #FDE7EC; border: 1px solid #EDB3C1; }
-  .me-ok { color: var(--ink); background: #FFF3EC; border: 1px solid #EBD3C4; }
+  .me-error { color: var(--hm-error); background: var(--hm-error-bg); border: 1px solid var(--hm-error-line); }
+  .me-ok { color: var(--hm-ink); background: var(--hm-ok-bg); border: 1px solid var(--hm-ok-line); }
 
   .me-save {
     width: 100%; height: 56px; border: 0; border-radius: 14px;
-    background: var(--pink); color: var(--ink); font-size: 21px; font-weight: 500;
-    box-shadow: 0 8px 18px rgba(236, 149, 176, 0.35);
+    background: var(--hm-pink); color: var(--hm-on-pink); font-size: 21px; font-weight: 500;
+    box-shadow: 0 8px 18px var(--hm-pink-shadow);
     transition: background .15s, transform .05s;
   }
-  .me-save:hover:not(:disabled) { background: var(--pink-hover); }
+  .me-save:hover:not(:disabled) { background: var(--hm-pink-hover); }
   .me-save:active:not(:disabled) { transform: translateY(1px); }
   .me-save:disabled { opacity: .6; cursor: wait; }
 
@@ -842,13 +847,23 @@ const ME_STYLES = `
   .me-settings { padding: 8px 32px; }
   .me-setting {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    min-height: 64px; border-bottom: 1px solid var(--line); font-size: 19px;
+    min-height: 64px; border-bottom: 1px solid var(--hm-line); font-size: 19px;
   }
+  .me-setting-toggle {
+    width: 100%; padding: 0; background: none; border-top: 0; border-left: 0; border-right: 0;
+    text-align: left; font-size: 19px;
+  }
+  .me-setting-toggle svg {
+    width: 22px; height: 22px; flex-shrink: 0; transition: transform .15s;
+    fill: none; stroke: var(--hm-ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .me-setting-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .me-setting-panel { border-bottom: 1px solid var(--hm-line); }
   .me-logout {
     display: block; width: 100%; min-height: 64px; padding: 0;
-    background: none; border: 0; text-align: left; font-size: 19px; color: #B4697A;
+    background: none; border: 0; text-align: left; font-size: 19px; color: var(--hm-link);
   }
-  .me-logout:hover { color: #9E4F62; text-decoration: underline; text-underline-offset: 4px; }
+  .me-logout:hover { color: var(--hm-link-hover); text-decoration: underline; text-underline-offset: 4px; }
 
   /* Tablets */
   @media (max-width: 760px) {

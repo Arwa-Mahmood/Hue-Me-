@@ -1,0 +1,221 @@
+/* Accessibility panel (AccessibilityPanel.tsx). Colours come from app/theme.css. */
+
+.a11y-panel {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 0 20px;
+  color: var(--hm-ink);
+}
+
+.a11y-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--hm-line);
+}
+
+.a11y-stacked {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.a11y-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.a11y-label {
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.a11y-hint {
+  font-size: 14px;
+  color: var(--hm-muted);
+}
+
+/* Shared look for every control in the panel */
+.a11y-stepper button,
+.a11y-segment button,
+.a11y-options button {
+  border: 1px solid var(--hm-field-line);
+  background: var(--hm-surface-soft);
+  color: var(--hm-ink);
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.a11y-stepper button:hover:not(:disabled),
+.a11y-segment button:hover,
+.a11y-options button:hover {
+  background: var(--hm-hover);
+}
+
+/* Text size: A− 100% A+ */
+.a11y-stepper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.a11y-stepper button {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.a11y-stepper button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.a11y-stepper output {
+  min-width: 52px;
+  text-align: center;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Day / Night */
+.a11y-segment {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+  padding: 4px;
+  flex-shrink: 0;
+  border: 1px solid var(--hm-line-strong);
+  border-radius: 999px;
+}
+
+.a11y-segment button {
+  min-width: 88px;
+  height: 40px;
+  border-color: transparent;
+  border-radius: 999px;
+  background: none;
+  font-size: 15px;
+}
+
+.a11y-segment button[aria-checked="true"],
+.a11y-options button[aria-checked="true"] {
+  background: var(--hm-selected-strong);
+  border-color: var(--hm-selected-line);
+  font-weight: 600;
+}
+
+/* High contrast on/off */
+.a11y-switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 56px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--hm-line-strong);
+  border-radius: 999px;
+  background: var(--hm-surface-soft);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.a11y-switch[aria-checked="true"] {
+  background: var(--hm-pink);
+  border-color: var(--hm-pink);
+}
+
+.a11y-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--hm-raised);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s;
+}
+
+.a11y-switch[aria-checked="true"] .a11y-knob {
+  transform: translateX(24px);
+}
+
+/* Colour-blind mode options */
+.a11y-options {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.a11y-options button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  text-align: left;
+  font-size: 15px;
+}
+
+.a11y-option-hint {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--hm-muted);
+}
+
+.a11y-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+}
+
+.a11y-status {
+  font-size: 14px;
+  color: var(--hm-muted);
+}
+
+.a11y-reset {
+  flex-shrink: 0;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--hm-link);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.a11y-reset:hover {
+  color: var(--hm-link-hover);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 760px) {
+  .a11y-options {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .a11y-row:not(.a11y-stacked) {
+    flex-wrap: wrap;
+  }
+  .a11y-label {
+    font-size: 16px;
+  }
+  .a11y-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
