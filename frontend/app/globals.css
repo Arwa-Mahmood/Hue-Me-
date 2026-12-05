@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* ---------- Spectrum picker (components/SpectrumPicker.tsx), used on the ME and admin pages ---------- */
+.sp { position: relative; flex-shrink: 0; }
+/* The tile: shows the current colour, with a small rainbow badge meaning "opens the spectrum" */
+.sp-tile {
+  position: relative; display: grid; place-items: center;
+  width: 46px; height: 46px; padding: 4px; border-radius: 12px; cursor: pointer;
+  background: var(--hm-field); border: 1px solid var(--hm-field-line);
+  transition: border-color .15s, box-shadow .15s;
+}
+.sp-tile:hover { border-color: var(--hm-accent); box-shadow: 0 0 0 3px var(--hm-focus-ring); }
+.sp-tile[aria-expanded="true"] { border-color: var(--hm-focus); box-shadow: 0 0 0 3px var(--hm-focus-ring); }
+.sp-tile::after {
+  content: ""; position: absolute; right: -5px; bottom: -5px; width: 16px; height: 16px;
+  border-radius: 50%; border: 2px solid var(--hm-raised); pointer-events: none;
+  background: conic-gradient(#ff4d4d, #ffd23f, #4dd65f, #3fd0ff, #4d6bff, #d24dff, #ff4d4d);
+  box-shadow: 0 1px 3px rgba(58, 31, 26, 0.25);
+}
+.sp-tile-colour { width: 100%; height: 100%; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--hm-swatch-inset); }
+
+/* The panel: shade square + hue slider + preview + R/G/B, same on every device */
+.sp-pop {
+  position: absolute; top: calc(100% + 10px); left: 0; z-index: 50; width: 244px; padding: 14px;
+  border-radius: 18px; background: var(--hm-popover); border: 1px solid var(--hm-field-line);
+  box-shadow: var(--hm-popover-shadow);
+  font-family: var(--font-inter), system-ui, sans-serif; color: var(--hm-ink);
+}
+.sp-pop .react-colorful { width: 100%; height: 210px; gap: 14px; }
+.sp-pop .react-colorful__saturation { border-radius: 10px; border-bottom: 0; }
+.sp-pop .react-colorful__hue { flex: 0 0 14px; border-radius: 999px; }
+.sp-pop .react-colorful__pointer { width: 24px; height: 24px; border-width: 3px; }
+.sp-row { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+.sp-eye {
+  width: 36px; height: 36px; display: grid; place-items: center; cursor: pointer;
+  border-radius: 10px; border: 1px solid var(--hm-field-line); background: var(--hm-raised);
+}
+.sp-eye:hover { background: var(--hm-hover); }
+.sp-eye svg { width: 18px; height: 18px; fill: none; stroke: var(--hm-ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sp-preview { width: 30px; height: 30px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--hm-swatch-inset); }
+.sp-hex { font-size: 14px; color: var(--hm-soft-ink); font-variant-numeric: tabular-nums; }
+.sp-rgb { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.sp-rgb label { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; color: var(--hm-muted); }
+.sp-rgb input {
+  width: 100%; height: 38px; text-align: center; font-size: 16px; color: var(--hm-ink);
+  border: 1px solid var(--hm-field-line); border-radius: 10px; background: var(--hm-field); outline: none;
+  -moz-appearance: textfield; appearance: textfield;
+}
+.sp-rgb input:focus { border-color: var(--hm-accent); background: var(--hm-field-focus); }
+.sp-rgb input::-webkit-outer-spin-button, .sp-rgb input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.sp-done {
+  width: 100%; height: 40px; margin-top: 12px; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--hm-pink); color: var(--hm-on-pink); font-size: 15px; font-weight: 500;
+}
+.sp-done:hover { background: var(--hm-pink-hover); }
+@media (max-width: 520px) { .sp-pop { width: min(264px, calc(100vw - 48px)); } }

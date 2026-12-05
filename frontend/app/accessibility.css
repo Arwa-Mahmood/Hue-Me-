@@ -1,0 +1,19 @@
+/* Accessibility settings applied to every page (values set on <html> by lib/accessibility.ts).
+   Colours for night and high contrast live in app/theme.css. */
+
+/* Text size: scales the whole page, like browser zoom, so the layout grows with the text */
+body {
+  zoom: var(--hm-font-scale, 1);
+}
+
+/* Colour-blind modes: filters defined in components/accessibility/ColourVisionFilters.tsx.
+   On <html> because a filter there does not break fixed-position elements. */
+:root[data-vision="protanopia"] { filter: url("#hm-vision-protanopia"); }
+:root[data-vision="deuteranopia"] { filter: url("#hm-vision-deuteranopia"); }
+:root[data-vision="tritanopia"] { filter: url("#hm-vision-tritanopia"); }
+
+/* High contrast: always show where the keyboard focus is */
+:root[data-contrast="high"] :focus-visible {
+  outline: 3px solid var(--hm-focus) !important;
+  outline-offset: 2px;
+}
