@@ -32,12 +32,7 @@ ALLOWED_ORIGINS = ["http://localhost:3000"] + [
 app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
-<<<<<<< HEAD
-    allow_origins=["http://localhost:3000","https://hue-me-silk.vercel.app"],   # P4's Next.js dev server
-    allow_origin_regex=r"https://hue-me-.*\.vercel\.app",  # Vercel preview URLs
-=======
     allow_origins=ALLOWED_ORIGINS,
->>>>>>> origin/main
     allow_methods=["*"],
     allow_headers=["*"],
 )

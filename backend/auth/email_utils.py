@@ -1,24 +1,3 @@
-<<<<<<< HEAD
-import os, json, urllib.request
-
-def send_otp(to: str, code: str):
-    key = os.getenv("BREVO_API_KEY")
-    if not key:                       # no key: print to terminal
-        print(f"[DEV] OTP for {to}: {code}")
-        return
-    body = json.dumps({
-        "sender": {"email": os.getenv("SMTP_FROM"), "name": "Hue&Me"},
-        "to": [{"email": to}],
-        "subject": "Hue&Me verification code",
-        "textContent": f"Your Hue&Me code is {code}. It expires in 10 minutes.",
-    }).encode()
-    req = urllib.request.Request(
-        "https://api.brevo.com/v3/smtp/email", data=body,
-        headers={"api-key": key, "content-type": "application/json",
-                 "accept": "application/json"})
-    try:
-        urllib.request.urlopen(req, timeout=15)
-=======
 import json, smtplib, os, urllib.request
 from email.message import EmailMessage
 from email.utils import parseaddr
@@ -74,7 +53,6 @@ def send_otp(to: str, code: str):
             _send_via_brevo_api(to, code, api_key)
         else:
             _send_via_smtp(to, code, host)
->>>>>>> origin/main
     except Exception as e:
         detail = e.read().decode(errors="replace") if hasattr(e, "read") else ""
         print(f"[EMAIL ERROR] {e} {detail}".strip())
