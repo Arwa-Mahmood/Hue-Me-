@@ -36,3 +36,6 @@ class VerifyIn(BaseModel):
     email: EmailStr
     otp: str
 
+class DeleteAccountIn(BaseModel):
+    password: str
+

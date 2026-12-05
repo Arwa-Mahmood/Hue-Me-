@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
-from auth.schemas import SignupIn, LoginIn, ForgotIn, ResetIn, TokenOut, UserOut, VerifyIn
+from auth.schemas import SignupIn, LoginIn, ForgotIn, ResetIn, TokenOut, UserOut, VerifyIn, DeleteAccountIn
 from auth.security import hash_password, verify_password, create_token
 from auth.otp import create_otp, check_otp
 from auth.email_utils import send_otp
@@ -60,3 +60,12 @@ def reset_password(data: ResetIn):
 @router.get("/me", response_model=UserOut)
 def me(user=Depends(get_current_user)):
     return user
+
+@router.delete("/me")
+def delete_me(data: DeleteAccountIn, user=Depends(get_current_user)):
+    if user["role"] == "admin":
+        raise HTTPException(400, "Admin account cannot be deleted")
+    if not verify_password(data.password, user["password_hash"]):
+        raise HTTPException(403, "Incorrect password")
+    store.delete_user(user["user_id"], user["email"])
+    return {"message": "Account deleted"}

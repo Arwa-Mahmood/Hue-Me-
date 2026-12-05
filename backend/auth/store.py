@@ -34,15 +34,14 @@ def get_user(email):
             f"SELECT {_USER_COLS} FROM users WHERE email = %s", (email,)
         ).fetchone()
 
-def create_user(email, password_hash, role="user"):
-    name = email.split("@")[0]
+def create_user(email, password_hash, role="user", name=None, phone_number=None):
+    name = name or email.split("@")[0]
     with _conn() as c:
         return c.execute(
-            "INSERT INTO users (name, email, password_hash, is_active, is_admin) "
-            f"VALUES (%s, %s, %s, TRUE, %s) RETURNING {_USER_COLS}",
-            (name, email, password_hash, role == "admin")
-        ).fetchone()
-
+            "INSERT INTO users (name, email, phone_number, password_hash, is_active, is_admin) "
+            f"VALUES (%s, %s, %s, %s, TRUE, %s) RETURNING {_USER_COLS}",
+            (name, email, phone_number, password_hash, role == "admin")).fetchone()
+    
 def update_password(email, password_hash):
     with _conn() as c:
         c.execute("UPDATE users SET password_hash = %s WHERE email = %s",
@@ -65,20 +64,27 @@ def delete_otp(key):
     with _conn() as c:
         c.execute("DELETE FROM otps WHERE key = %s", (key,))
 
-def save_pending(email, password_hash):
+def save_pending(email, password_hash, name=None, phone_number=None):
     with _conn() as c:
         c.execute(
-            "INSERT INTO pending_users (email, password_hash) VALUES (%s, %s) "
-            "ON CONFLICT (email) DO UPDATE SET password_hash = EXCLUDED.password_hash",
-            (email, password_hash))
+            "INSERT INTO pending_users (email, password_hash, name, phone_number) "
+            "VALUES (%s, %s, %s, %s) ON CONFLICT (email) DO UPDATE SET "
+            "password_hash = EXCLUDED.password_hash, name = EXCLUDED.name, "
+            "phone_number = EXCLUDED.phone_number",
+            (email, password_hash, name, phone_number))
 
 def get_pending(email):
     with _conn() as c:
         return c.execute(
-            "SELECT email, password_hash FROM pending_users WHERE email = %s", (email,)
-        ).fetchone()
+            "SELECT email, password_hash, name, phone_number FROM pending_users WHERE email = %s",
+            (email,)).fetchone()
 
 def delete_pending(email):
     with _conn() as c:
         c.execute("DELETE FROM pending_users WHERE email = %s", (email,))
 
+def delete_user(user_id, email):
+    with _conn() as c:
+        c.execute("DELETE FROM otps WHERE key IN (%s, %s)", (f"reset:{email}", f"signup:{email}"))
+        c.execute("DELETE FROM pending_users WHERE email = %s", (email,))
+        c.execute("DELETE FROM users WHERE user_id = %s", (user_id,))
