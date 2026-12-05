@@ -1,7 +1,9 @@
 from pydantic import BaseModel, EmailStr, Field
 
 class SignupIn(BaseModel):
+    name: str | None = Field(default=None, max_length=100)
     email: EmailStr
+    phone_number: str | None = Field(default=None, pattern=r"^[0-9]{11}$")
     password: str = Field(min_length=8)
 
 class LoginIn(BaseModel):
@@ -22,9 +24,10 @@ class TokenOut(BaseModel):
     token_type: str = "bearer"
 
 class UserOut(BaseModel):
-    id: int = Field(validation_alias="user_id")  # DB column is user_id
     email: EmailStr
     role: str
+    name: str | None = None
+    phone_number: str | None = None
 
     class Config:
         from_attributes = True
@@ -32,3 +35,4 @@ class UserOut(BaseModel):
 class VerifyIn(BaseModel):
     email: EmailStr
     otp: str
+

@@ -21,8 +21,11 @@ def init_db():
                 email TEXT PRIMARY KEY,
                 password_hash TEXT NOT NULL
             )""")
+        c.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS phone_number TEXT")
+        c.execute("ALTER TABLE pending_users ADD COLUMN IF NOT EXISTS name TEXT")
+        c.execute("ALTER TABLE pending_users ADD COLUMN IF NOT EXISTS phone_number TEXT")
 
-_USER_COLS = ("user_id, email, password_hash, "
+_USER_COLS = ("user_id, name, email, phone_number, password_hash, "
               "CASE WHEN is_admin THEN 'admin' ELSE 'user' END AS role")
 
 def get_user(email):
@@ -78,3 +81,4 @@ def get_pending(email):
 def delete_pending(email):
     with _conn() as c:
         c.execute("DELETE FROM pending_users WHERE email = %s", (email,))
+
