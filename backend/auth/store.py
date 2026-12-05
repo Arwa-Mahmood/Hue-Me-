@@ -26,6 +26,7 @@ def init_db():
         c.execute("ALTER TABLE pending_users ADD COLUMN IF NOT EXISTS phone_number TEXT")
 
 _USER_COLS = ("user_id, name, email, phone_number, password_hash, "
+              "COALESCE(is_active, TRUE) AS is_active, "
               "CASE WHEN is_admin THEN 'admin' ELSE 'user' END AS role")
 
 def get_user(email):
@@ -88,3 +89,21 @@ def delete_user(user_id, email):
         c.execute("DELETE FROM otps WHERE key IN (%s, %s)", (f"reset:{email}", f"signup:{email}"))
         c.execute("DELETE FROM pending_users WHERE email = %s", (email,))
         c.execute("DELETE FROM users WHERE user_id = %s", (user_id,))
+
+def get_user_by_id(user_id):
+    with _conn() as c:
+        return c.execute(f"SELECT {_USER_COLS} FROM users WHERE user_id = %s",
+                         (user_id,)).fetchone()
+
+def list_users():
+    with _conn() as c:
+        return c.execute(
+            "SELECT user_id, name, email, phone_number, "
+            "COALESCE(is_active, TRUE) AS is_active, "
+            "CASE WHEN is_admin THEN 'admin' ELSE 'user' END AS role "
+            "FROM users ORDER BY user_id").fetchall()
+
+def set_active(user_id, active):
+    with _conn() as c:
+        c.execute("UPDATE users SET is_active = %s WHERE user_id = %s", (active, user_id))
+        

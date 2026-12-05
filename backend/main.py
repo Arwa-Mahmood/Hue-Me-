@@ -16,6 +16,8 @@ from auth.router import router as auth_router
 from auth.seed import seed_admin
 from auth.deps import require_admin
 from admin_backend.main import app as admin_app
+from admin_backend.product_manage import router as product_manage_router
+from auth.admin_router import router as user_admin_router
 from profiles.router import router as profile_router
 from profiles.store import init_profiles
 from accessibility.router import router as accessibility_router
@@ -45,6 +47,8 @@ def health():
 app.include_router(auth_router)
 app.include_router(profile_router)
 app.include_router(accessibility_router)
+app.include_router(product_manage_router, dependencies=[Depends(require_admin)])
+app.include_router(user_admin_router)
 
 # Ayesha's admin API (backend/admin_backend) served from this same app,
 # so the frontend talks to one backend. Only its API routes are added (not its /docs),

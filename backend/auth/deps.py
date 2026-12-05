@@ -13,6 +13,8 @@ def get_current_user(creds=Depends(bearer)):
     user = store.get_user(data["sub"])
     if not user:
         raise HTTPException(401, "User not found")
+    if user.get("is_active") is False:
+        raise HTTPException(403, "Account deactivated")
     return user
 
 def require_admin(user=Depends(get_current_user)):
