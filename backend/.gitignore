@@ -4,3 +4,4 @@ __pycache__/
 *.pyc
 dev.db
 backend/test_smtp.py
+backend/test_brevo.py
