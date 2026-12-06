@@ -8,6 +8,7 @@ import { API_URL, ApiError, auth, clearSession, getToken } from "@/lib/api";
 import SpectrumPicker from "@/components/SpectrumPicker";
 import AccessibilityPanel from "@/components/accessibility/AccessibilityPanel";
 import PreferencesForm from "@/components/PreferencesForm";
+import DeleteAccount from "@/components/DeleteAccount";
 
 type Undertone = "warm" | "cool" | "neutral" | "olive";
 
@@ -603,6 +604,7 @@ export default function MePage() {
             <button type="button" onClick={handleLogout} className="me-logout">
               Logout
             </button>
+            <DeleteAccount />
           </section>
         </main>
       </div>
@@ -875,6 +877,19 @@ const ME_STYLES = `
     background: none; border: 0; text-align: left; font-size: 19px; color: var(--hm-link);
   }
   .me-logout:hover { color: var(--hm-link-hover); text-decoration: underline; text-underline-offset: 4px; }
+
+  /* Delete account (components/DeleteAccount.tsx) */
+  .me-delete-open { border-top: 1px solid var(--hm-line); color: var(--hm-error); }
+  .me-delete-open:hover { color: var(--hm-error); }
+  .me-delete { display: flex; flex-direction: column; gap: 16px; padding: 24px 0; border-top: 1px solid var(--hm-line); }
+  .me-delete p { margin: 0; }
+  .me-delete-title { margin: 0; font-size: 19px; font-weight: 600; }
+  .me-delete-field { display: flex; flex-direction: column; gap: 8px; max-width: 360px; font-size: 15px; }
+  .me-delete-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .me-delete-confirm, .me-delete-cancel { min-height: 44px; padding: 0 20px; border-radius: 999px; font-size: 16px; }
+  .me-delete-confirm { background: var(--hm-error-bg); border: 1px solid var(--hm-error); color: var(--hm-error); font-weight: 600; }
+  .me-delete-cancel { background: transparent; border: 1px solid var(--hm-field-line); }
+  .me-delete-confirm:disabled, .me-delete-cancel:disabled { opacity: .6; cursor: not-allowed; }
 
   /* Tablets */
   @media (max-width: 760px) {
