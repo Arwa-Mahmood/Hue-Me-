@@ -437,3 +437,18 @@ const AD_STYLES = `
     .ad-preview-card { padding: 24px 16px 18px; }
   }
 `;
+
+
+import AdminUsers from "../../components/AdminUsers";
+...
+const [tab, setTab] = useState<"products" | "users">("products");
+...
+<div>
+  <button onClick={() => setTab("products")}>Products</button>
+  <button onClick={() => setTab("users")}>Users</button>
+</div>
+{tab === "products" ? (
+  /* the existing product form and list, unchanged */
+) : (
+  <AdminUsers />
+)}
