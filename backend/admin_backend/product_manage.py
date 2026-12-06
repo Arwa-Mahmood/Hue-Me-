@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException
-from admin_backend.main import ProductCreate      # reuse P3's schema, read-only
+from admin_backend.main import ProductCreate
 from admin_backend.database import get_db_connection
 
 router = APIRouter(prefix="/admin/products", tags=["admin-products"])
@@ -45,7 +45,6 @@ def update_product(product_id: int, product: ProductCreate):
              product.product_type, product.buy_link, product_id))
         if cursor.rowcount == 0:
             raise HTTPException(status_code=404, detail="Product not found")
-
         cursor.execute("DELETE FROM product_shades WHERE product_id = %s", (product_id,))
         for shade in product.shades:
             cursor.execute(

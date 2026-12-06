@@ -38,4 +38,3 @@ class VerifyIn(BaseModel):
 
 class DeleteAccountIn(BaseModel):
     password: str
-
