@@ -5,7 +5,7 @@ returns a PNG. Photos are processed in memory only and never stored.
 
     POST /preview/lipstick  photo, hex, intensity (0.1-1.0, default 0.7)
     POST /preview/glasses   photo, style (round/square/rectangle/cat-eye/aviator/oval/rimless), hex
-    POST /preview/drape     photo, hex, neckline (round/v, default round)
+    POST /preview/clothes   photo, hex  (recolours the clothes you're wearing)
 """
 import re
 
@@ -14,7 +14,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import Response
 
 from auth.deps import get_current_user
-from preview.drape import drape_preview
+from preview.clothes import clothes_preview
 from preview.glasses import FRAME_STYLES, glasses_preview
 from preview.overlay import PreviewError, lipstick_preview
 
@@ -77,14 +77,11 @@ async def glasses(
     return await _render(glasses_preview, await _read_photo(photo), style, colour)
 
 
-@router.post("/drape", response_class=Response, responses=PNG)
-async def drape(
+@router.post("/clothes", response_class=Response, responses=PNG)
+async def clothes(
     photo: UploadFile = File(...),
     hex: str = Form(...),
-    neckline: str = Form("round"),
     user=Depends(get_current_user),
 ):
     colour = _clean_hex(hex)
-    if neckline not in ("round", "v"):
-        raise HTTPException(422, "Neckline must be round or v")
-    return await _render(drape_preview, await _read_photo(photo), colour, neckline)
+    return await _render(clothes_preview, await _read_photo(photo), colour)

@@ -3,7 +3,6 @@
 import { API_URL, ApiError, getToken } from "@/lib/api";
 
 export type FrameStyle = "round" | "square" | "rectangle" | "cat-eye" | "aviator" | "oval" | "rimless";
-export type Neckline = "round" | "v";
 
 export const FRAME_STYLES: FrameStyle[] = ["round", "oval", "square", "rectangle", "cat-eye", "aviator", "rimless"];
 export const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
@@ -39,8 +38,8 @@ export const previewApi = {
     requestPreview("/preview/lipstick", photo, { hex, intensity: String(intensity) }),
   glasses: (photo: File, style: FrameStyle, hex: string) =>
     requestPreview("/preview/glasses", photo, { style, hex }),
-  drape: (photo: File, hex: string, neckline: Neckline = "round") =>
-    requestPreview("/preview/drape", photo, { hex, neckline }),
+  // recolours the clothes the person is wearing in the photo
+  clothes: (photo: File, hex: string) => requestPreview("/preview/clothes", photo, { hex }),
 };
 
 // Kept for anything already using the old name

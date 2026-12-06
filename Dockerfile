@@ -16,7 +16,8 @@ RUN pip install --no-cache-dir -r backend/requirements.txt
 COPY backend backend
 COPY cv cv
 
-RUN python cv/photo.py --download-model
+RUN python cv/photo.py --download-model \
+ && python backend/preview/models.py
 
 WORKDIR /app/backend
 # Railway sets PORT; 8000 when run locally

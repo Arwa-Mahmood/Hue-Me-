@@ -7,7 +7,7 @@
 import { ChangeEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ApiError } from "@/lib/api";
-import { FRAME_STYLES, FrameStyle, MAX_PHOTO_BYTES, Neckline, PHOTO_TYPES, previewApi } from "@/lib/preview";
+import { FRAME_STYLES, FrameStyle, MAX_PHOTO_BYTES, PHOTO_TYPES, previewApi } from "@/lib/preview";
 import { preferencesApi } from "@/lib/preferences";
 import { WardrobeItem, wardrobeApi } from "@/lib/wardrobe";
 import "./TryOnPreview.css";
@@ -95,7 +95,6 @@ export default function TryOnPreview({ defaultTab = "lipstick" }: { defaultTab?:
   const [frameStyle, setFrameStyle] = useState<FrameStyle>("round");
   const [frameHex, setFrameHex] = useState(FRAME_COLOURS[0].hex);
   const [clothHex, setClothHex] = useState("#C19A6B");
-  const [neckline, setNeckline] = useState<Neckline>("round");
 
   // the user's own colours, if they have any
   const [lipFavs, setLipFavs] = useState<Swatch[]>([]);
@@ -150,7 +149,7 @@ export default function TryOnPreview({ defaultTab = "lipstick" }: { defaultTab?:
         url = await previewApi.glasses(photo, frameStyle, frameHex);
         label = `${frameStyle} frames`;
       } else {
-        url = await previewApi.drape(photo, clothHex, neckline);
+        url = await previewApi.clothes(photo, clothHex);
         label = wardrobe.find((w) => w.colour_hex === clothHex)?.name || `Colour ${clothHex}`;
       }
       setResultUrl(url);
@@ -194,7 +193,7 @@ export default function TryOnPreview({ defaultTab = "lipstick" }: { defaultTab?:
         <button type="button" className="to-drop" onClick={() => fileInput.current?.click()}>
           <span className="to-drop-title">Upload a selfie</span>
           <span className="to-muted">
-            Front-facing, good light, face clearly visible. JPG, PNG or WEBP up to 8 MB.
+            Front-facing, good light, from the chest up so your top shows. JPG, PNG or WEBP up to 8 MB.
           </span>
         </button>
       ) : (
@@ -270,18 +269,8 @@ export default function TryOnPreview({ defaultTab = "lipstick" }: { defaultTab?:
                       <SwatchPicker label="Colour" swatches={[]} value={clothHex} onChange={setClothHex} />
                     </>
                   )}
-                  <fieldset className="to-group">
-                    <legend>Neckline</legend>
-                    <div className="to-chips">
-                      {(["round", "v"] as Neckline[]).map((n) => (
-                        <button key={n} type="button" className="to-chip" aria-pressed={neckline === n} onClick={() => setNeckline(n)}>
-                          {n === "v" ? "V-neck" : "Round"}
-                        </button>
-                      ))}
-                    </div>
-                  </fieldset>
                   <p className="to-muted to-small">
-                    Shows the colour just under your face, the way stylists drape fabric to test a colour.
+                    Recolours the top you&apos;re wearing in the photo, so use one that shows you from the chest up.
                   </p>
                 </>
               )}

@@ -1,6 +1,6 @@
 """Static try-on (US17), lipstick part: colour the lips in a photo with OpenCV.
 
-Also holds the helpers shared with glasses.py and drape.py (decode, find_face, apply_colour).
+Also holds the helpers shared with glasses.py and clothes.py (decode, find_face, apply_colour, encode_png).
 
 How it works:
 1. Find the face with OpenCV's built-in Haar face detector (no extra downloads needed).
@@ -11,8 +11,9 @@ How it works:
    keeping the original lightness texture so it still looks like real lips.
 
 The photo is only processed in memory and is never saved (privacy requirement).
-If Arwa's MediaPipe face landmarks become available, find_lip_mask() is the only part
-that needs replacing: everything else stays the same.
+When MediaPipe is set up (Arwa's cv/photo.py + its face model), lipstick_preview() uses
+the exact lip outline from the face landmarks instead (lip_mask_from_points); the colour
+method above is the fallback.
 """
 import cv2
 import numpy as np
@@ -139,7 +140,7 @@ def apply_colour(img: np.ndarray, mask: np.ndarray, hex_code: str, intensity: fl
 
     shift:   how far the lightness moves towards the new colour (0..1)
     texture: how much of the original light/shadow detail is kept (0..1)
-    Lips use the defaults (keep every crease); fabric drapes use more shift, less texture.
+    Lips use the defaults (keep every crease).
     """
     lab = cv2.cvtColor(img, cv2.COLOR_BGR2LAB).astype(np.float32)
     target = cv2.cvtColor(np.uint8([[hex_to_bgr(hex_code)]]), cv2.COLOR_BGR2LAB)[0, 0].astype(np.float32)
@@ -165,9 +166,37 @@ def encode_png(img: np.ndarray) -> bytes:
     return png.tobytes()
 
 
+def lip_mask_from_points(shape, pts: np.ndarray) -> np.ndarray:
+    """Soft lip mask from MediaPipe landmarks: the lip outline minus the mouth opening,
+    so teeth stay white when the mouth is open."""
+    from preview.face import LIPS_INNER, LIPS_OUTER
+    outer, inner = pts[LIPS_OUTER], pts[LIPS_INNER]
+    mask = np.zeros(shape[:2], np.uint8)
+    cv2.fillPoly(mask, [np.round(outer * 16).astype(np.int32)], 255, cv2.LINE_AA, shift=4)
+    cv2.fillPoly(mask, [np.round(inner * 16).astype(np.int32)], 0, cv2.LINE_AA, shift=4)
+    lip_h = float(outer[:, 1].max() - outer[:, 1].min())
+    sigma = max(0.8, lip_h / 30)  # soft edge, scaled to the lips
+    return cv2.GaussianBlur(mask, (0, 0), sigma).astype(np.float32) / 255
+
+
+def _landmarks_available() -> bool:
+    try:
+        from cv.photo import MODEL_PATH
+        import mediapipe  # noqa: F401
+    except ImportError:
+        return False
+    return MODEL_PATH.exists()
+
+
 def lipstick_preview(photo: bytes, hex_code: str, intensity: float = 0.7) -> bytes:
-    """Whole pipeline: photo bytes in, PNG bytes out."""
+    """Whole pipeline: photo bytes in, PNG bytes out.
+
+    Uses the exact lip outline from MediaPipe when it's set up; otherwise falls back to
+    finding the lips by colour (find_lip_mask)."""
     img = decode_image(photo)
-    face = find_face(img)
-    mask = find_lip_mask(img, mouth_region(face, img.shape))
+    if _landmarks_available():
+        from preview.face import face_points
+        mask = lip_mask_from_points(img.shape, face_points(img))
+    else:
+        mask = find_lip_mask(img, mouth_region(find_face(img), img.shape))
     return encode_png(apply_colour(img, mask, hex_code, intensity))
