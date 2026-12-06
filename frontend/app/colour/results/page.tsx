@@ -47,8 +47,10 @@ export default function ResultsPage() {
   }, []);
 
   const loadGlasses = useCallback(() => {
-    setGlassesError(null);
-    return colourApi.glasses().then(setGlasses).catch((err) => {
+    return colourApi.glasses().then((g) => {
+      setGlasses(g);
+      setGlassesError(null);
+    }).catch((err) => {
       if (!handleAuthError(err)) setGlassesError(errorText(err));
     });
   }, []);

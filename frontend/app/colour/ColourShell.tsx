@@ -2,12 +2,14 @@
 
 // Shared frame for the colour pages (Analyse, My colours, Makeup): the app's top bar, a title
 // card and the login check.
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import AppShell from "@/components/AppShell";
 import { ApiError, clearSession, getToken } from "@/lib/api";
 import "../dashboard/dashboard.css";
 import "./colour.css";
+
+const noSubscribe = () => () => {};
 
 export function logout() {
   clearSession();
@@ -33,14 +35,11 @@ export default function ColourShell({ title, intro, children }: {
   children: React.ReactNode;
 }) {
   const path = usePathname();
-  const [ready, setReady] = useState(false);
+  // Logged in? Read from the browser only (false while the page is built on the server)
+  const ready = useSyncExternalStore(noSubscribe, () => !!getToken(), () => false);
 
   useEffect(() => {
-    if (!getToken()) {
-      window.location.replace("/login");
-      return;
-    }
-    setReady(true);
+    if (!getToken()) window.location.replace("/login");
   }, []);
 
   return (
