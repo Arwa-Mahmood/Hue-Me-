@@ -150,7 +150,12 @@ def recommend_glasses(face_shape, season):
         "summary": lead,
         "frames": [{"shape": s, "reason": f"{lead} {why}"} for s, why in f["wear"]],
         "avoid": [{"shape": s, "reason": why} for s, why in f["avoid"]],
-        "colours": [{"name": n, "hex": h,
-                     "reason": f"{n} frames suit your {season} palette ({SEASON_TRAITS[season]})."}
-                    for n, h in FRAME_COLOURS[season]],
+        "colours": frame_colours(season),
     }
+
+
+def frame_colours(season):
+    """Frame colours only need the season, so they can be shown before a face shape is known."""
+    return [{"name": n, "hex": h,
+             "reason": f"{n} frames suit your {season} palette ({SEASON_TRAITS[season]})."}
+            for n, h in FRAME_COLOURS[season]]

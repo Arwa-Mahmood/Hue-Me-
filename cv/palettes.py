@@ -66,7 +66,7 @@ AVOID = {
     ],
 }
 
-# Added on winter days / evenings / nights ("Winter evening -> deeper jewel tones")
+# Jewel tones: added at night (and on winter days)
 JEWEL = {
     "cool": [("Sapphire", "#0F52BA"), ("Amethyst", "#9966CC"), ("Ruby", "#9B111E"),
              ("Deep Emerald", "#046307")],
@@ -74,10 +74,21 @@ JEWEL = {
              ("Emerald", "#50C878")],
 }
 
-# Added on summer days: lighter, airier shades
-FRESH = {
-    "cool": [("Ice Blue", "#A5F2F3"), ("Cool Mint", "#AAF0D1"), ("Lilac", "#C8A2C8")],
-    "warm": [("Coral Pink", "#F88379"), ("Light Aqua", "#8CE0D4"), ("Mango", "#FFC324")],
+# Extra shades for daytime in each time of year, by warm/cool palette
+DAY_ACCENTS = {
+    "winter": JEWEL,
+    "autumn": {
+        "warm": [("Paprika", "#B33D26"), ("Moss", "#8A9A5B"), ("Cinnamon", "#D2691E"), ("Plum", "#8E4585")],
+        "cool": [("Plum", "#8E4585"), ("Spruce", "#2C5545"), ("Wine", "#722F37"), ("Slate", "#6A7BA2")],
+    },
+    "spring": {
+        "warm": [("Coral Pink", "#F88379"), ("Daffodil", "#FFE135"), ("Leaf Green", "#5CA904"), ("Light Aqua", "#8CE0D4")],
+        "cool": [("Lilac", "#C8A2C8"), ("Cool Mint", "#AAF0D1"), ("Sky Blue", "#87CEEB"), ("Peony Pink", "#F5B7C6")],
+    },
+    "summer": {
+        "warm": [("Coral Pink", "#F88379"), ("Light Aqua", "#8CE0D4"), ("Mango", "#FFC324")],
+        "cool": [("Ice Blue", "#A5F2F3"), ("Cool Mint", "#AAF0D1"), ("Lilac", "#C8A2C8")],
+    },
 }
 
 
