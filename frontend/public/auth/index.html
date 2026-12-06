@@ -354,7 +354,7 @@ async function enter(token) {
   $("welcome").textContent = "Welcome, " + me.email;
   $("role").textContent = "Role: " + me.role;
   // Integration: hand over to the Next.js app (admins -> admin form, users -> ME page)
-  location.replace(me.role === "admin" ? "/admin" : "/me");
+  location.replace(me.role === "admin" ? "/admin" : "/dashboard");
 }
 function logout() { localStorage.removeItem("token"); show("login"); }
 

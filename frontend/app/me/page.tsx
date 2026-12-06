@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { colornames as colorNameList } from "color-name-list";
 import { API_URL, ApiError, auth, clearSession, getToken } from "@/lib/api";
 import SpectrumPicker from "@/components/SpectrumPicker";
@@ -319,6 +320,8 @@ export default function MePage() {
             <span className="me-logo">Hue&amp;Me</span>
             <span className="me-pill">Hue&amp;Me Studio</span>
           </div>
+          <div className="me-top-right">
+          <Link href="/dashboard" className="me-back">Dashboard</Link>
           <label className="me-lang">
             <span>Language:</span>
             <select aria-label="Language" defaultValue="en">
@@ -326,6 +329,7 @@ export default function MePage() {
             </select>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
           </label>
+          </div>
         </header>
 
         <main className="me-container">
@@ -640,6 +644,9 @@ const ME_STYLES = `
     background: var(--hm-pill); color: var(--hm-ink);
     font-size: 15px; white-space: nowrap;
   }
+  .me-top-right { display: flex; align-items: center; gap: 18px; }
+  .me-back { padding: 9px 14px; border-radius: 999px; color: var(--hm-warm-text); text-decoration: none; }
+  .me-back:hover { background: var(--hm-hover); }
   .me-lang { position: relative; display: flex; align-items: center; gap: 4px; font-size: 16px; }
   .me-lang select {
     appearance: none; -webkit-appearance: none;

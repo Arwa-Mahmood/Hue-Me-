@@ -14,7 +14,7 @@ export default function AdminPage() {
     if (!getToken()) return window.location.replace("/login");
     auth.me()
       .then((me) => {
-        if (me.role !== "admin") return window.location.replace("/me");
+        if (me.role !== "admin") return window.location.replace("/dashboard");
         setAdminEmail(me.email);
         setAllowed(true);
       })
