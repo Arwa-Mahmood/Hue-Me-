@@ -282,3 +282,62 @@ def test_photo_no_face_with_real_model():
     with pytest.raises(photo.PhotoError) as e:
         photo.analyse_photo(buf.tobytes())
     assert e.value.code == "no_face"
+
+
+# ---------- Glasses (FR11) ----------
+from cv import glasses
+
+
+@pytest.mark.parametrize("m,expected", [
+    ({"length": 160, "cheeks": 100, "forehead": 90, "jaw": 80}, "oblong"),
+    ({"length": 130, "cheeks": 100, "forehead": 75, "jaw": 70}, "diamond"),
+    ({"length": 130, "cheeks": 100, "forehead": 95, "jaw": 75}, "heart"),
+    ({"length": 130, "cheeks": 100, "forehead": 95, "jaw": 92}, "square"),
+    ({"length": 115, "cheeks": 100, "forehead": 88, "jaw": 82}, "round"),
+    ({"length": 135, "cheeks": 100, "forehead": 88, "jaw": 82}, "oval"),
+])
+def test_face_shape_rules(m, expected):
+    assert glasses.classify_face_shape(m) == expected
+
+
+def _face_landmarks(length, cheeks, forehead, jaw):
+    lms = [(0.0, 0.0)] * 478
+    lms[glasses.TOP], lms[glasses.CHIN] = (0.0, 0.0), (0.0, float(length))
+    lms[glasses.CHEEK_L], lms[glasses.CHEEK_R] = (-cheeks / 2, 50.0), (cheeks / 2, 50.0)
+    lms[glasses.FOREHEAD_L], lms[glasses.FOREHEAD_R] = (-forehead / 2, 20.0), (forehead / 2, 20.0)
+    lms[glasses.JAW_L], lms[glasses.JAW_R] = (-jaw / 2, 100.0), (jaw / 2, 100.0)
+    return lms
+
+
+def test_face_shape_from_landmarks():
+    out = glasses.face_shape_from_landmarks(_face_landmarks(135, 100, 88, 82))
+    assert out["face_shape"] == "oval"
+    assert out["face_ratios"]["length_to_width"] == 1.35
+
+
+@pytest.mark.parametrize("shape", glasses.FACE_SHAPES)
+@pytest.mark.parametrize("season", ["Spring", "Summer", "Autumn", "Winter"])
+def test_glasses_recs_complete(shape, season):
+    rec = glasses.recommend_glasses(shape, season)
+    assert len(rec["frames"]) >= 3 and rec["avoid"]
+    assert all(f["reason"] for f in rec["frames"] + rec["avoid"])
+    assert all(HEX_RE.match(c["hex"]) and season in c["reason"] for c in rec["colours"])
+    worn = {f["shape"] for f in rec["frames"]}
+    assert not worn & {a["shape"] for a in rec["avoid"]}     # never both wear and avoid
+
+
+def test_round_face_avoids_round_frames():
+    rec = glasses.recommend_glasses("round", "Autumn")
+    assert "Round" in [a["shape"] for a in rec["avoid"]]
+    assert rec["frames"][0]["shape"] == "Rectangle"
+
+
+def test_glasses_bad_shape():
+    with pytest.raises(ValueError):
+        glasses.recommend_glasses("triangle", "Autumn")
+
+
+def test_photo_result_includes_face_shape():
+    img, lms = _fake_face()
+    out = photo.analyse_from_landmarks(img, lms)
+    assert out["face_shape"] in glasses.FACE_SHAPES

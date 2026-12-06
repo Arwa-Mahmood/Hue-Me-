@@ -12,20 +12,34 @@ def _conn():
 
 
 def init_analysis():
-    """US10: remember whether the user corrected their detected tone."""
+    """US10: remember whether the user corrected their detected tone.
+    R11: remember the face shape (detected from a selfie or picked by hand)."""
     with _conn() as c:
         c.execute("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS corrected BOOLEAN NOT NULL DEFAULT FALSE")
+        c.execute("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS face_shape TEXT")
 
 
 def set_corrected(user_id, corrected: bool):
     with _conn() as c:
         c.execute("UPDATE profiles SET corrected = %s WHERE user_id = %s", (corrected, user_id))
+        c.execute("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS face_shape TEXT")
 
 
 def get_corrected(user_id) -> bool:
     with _conn() as c:
         row = c.execute("SELECT corrected FROM profiles WHERE user_id = %s", (user_id,)).fetchone()
     return bool(row and row["corrected"])
+
+
+def get_face_shape(user_id):
+    with _conn() as c:
+        row = c.execute("SELECT face_shape FROM profiles WHERE user_id = %s", (user_id,)).fetchone()
+    return row["face_shape"] if row else None
+
+
+def set_face_shape(user_id, face_shape):
+    with _conn() as c:
+        c.execute("UPDATE profiles SET face_shape = %s WHERE user_id = %s", (face_shape, user_id))
 
 
 def save_correction(user_id, undertone, depth, season):

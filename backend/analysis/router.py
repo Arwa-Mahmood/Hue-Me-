@@ -23,6 +23,7 @@ Undertone = Literal["warm", "cool", "neutral", "olive"]
 Depth = Literal["light", "tan", "deep"]
 Weather = Literal["winter", "summer", "mild"]
 Category = Literal["foundation", "concealer", "lipstick", "blush"]
+FaceShape = Literal["oval", "round", "square", "heart", "oblong", "diamond"]
 HEX = re.compile(r"^#?([0-9a-fA-F]{6})$")
 
 PHOTO_STATUS = {"model_missing": 503, "too_large": 413, "invalid_image": 400}
@@ -166,3 +167,28 @@ def match(category: Category,
     if not shades:
         out["message"] = f"No {category} products in the catalogue yet."
     return out
+
+
+
+# ---------- Glasses (FR11) ----------
+class FaceShapeIn(BaseModel):
+    face_shape: FaceShape
+
+
+@router.post("/analysis/face-shape")
+def pick_face_shape(body: FaceShapeIn, user=Depends(get_current_user)):
+    """User picks their face shape by hand (hex users, or the detected one looks wrong)."""
+    a = _current_analysis(user)
+    store.set_face_shape(user["user_id"], body.face_shape)
+    return {**glasses.recommend_glasses(body.face_shape, a["season"]), "needs_face_shape": False}
+
+
+@router.get("/glasses")
+def glasses_recs(face_shape: FaceShape | None = None, user=Depends(get_current_user)):
+    """Frames for the saved face shape (or ?face_shape= to preview another one)."""
+    a = _current_analysis(user)
+    shape = face_shape or store.get_face_shape(user["user_id"])
+    if not shape:
+        return {"face_shape": None, "needs_face_shape": True, "options": list(glasses.FACE_SHAPES),
+                "message": "Upload a selfie or pick your face shape to see frame suggestions."}
+    return {**glasses.recommend_glasses(shape, a["season"]), "needs_face_shape": False}
