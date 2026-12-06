@@ -1,9 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
+import { api } from "@/lib/api";
 
-const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
-
-type U = {
+type AdminUser = {
   user_id: number;
   name: string | null;
   email: string;
@@ -12,67 +11,81 @@ type U = {
   role: string;
 };
 
+const errorText = (e: unknown, fallback: string) => (e instanceof Error ? e.message : fallback);
+
+// The Users tab on the admin page (styles are in page.tsx, with the other .ad- classes)
 export default function AdminUsers() {
-  const [users, setUsers] = useState<U[]>([]);
+  const [users, setUsers] = useState<AdminUser[] | null>(null);
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
 
-  const auth = () => ({ Authorization: `Bearer ${localStorage.getItem("token") ?? ""}` });
+  useEffect(() => {
+    let active = true;
+    api<AdminUser[]>("/admin/users", { auth: true })
+      .then((list) => active && setUsers(list))
+      .catch((e) => active && setError(errorText(e, "Could not load users")));
+    return () => {
+      active = false;
+    };
+  }, []);
 
-  async function load() {
-    setLoading(true);
-    setError("");
-    try {
-      const r = await fetch(`${API}/admin/users`, { headers: auth() });
-      const data = await r.json().catch(() => null);
-      if (!r.ok) throw new Error(typeof data?.detail === "string" ? data.detail : "Could not load users");
-      setUsers(data);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not load users");
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function remove(u: U) {
+  async function remove(u: AdminUser) {
     if (!confirm(`Delete ${u.email}? This permanently deletes the account and all their data.`)) return;
+    setError("");
+    setDeletingId(u.user_id);
     try {
-      const r = await fetch(`${API}/admin/users/${u.user_id}`, { method: "DELETE", headers: auth() });
-      const data = await r.json().catch(() => null);
-      if (!r.ok) throw new Error(typeof data?.detail === "string" ? data.detail : "Could not delete user");
-      setUsers(list => list.filter(x => x.user_id !== u.user_id));
+      await api(`/admin/users/${u.user_id}`, { method: "DELETE", auth: true });
+      setUsers((list) => list && list.filter((x) => x.user_id !== u.user_id));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not delete user");
+      setError(errorText(e, "Could not delete user"));
+    } finally {
+      setDeletingId(null);
     }
   }
-
-  useEffect(() => { load(); }, []);
-
-  const cell = { padding: "10px 12px", textAlign: "left" as const, borderBottom: "1px solid #ddd" };
 
   return (
-    <div>
-      <h2>Users</h2>
-      {error && <p style={{ color: "#B43B52" }}>{error}</p>}
-      {loading ? <p>Loading…</p> : (
-        <table style={{ width: "100%", borderCollapse: "collapse" }}>
-          <thead>
-            <tr><th style={cell}>Name</th><th style={cell}>Email</th><th style={cell}>Phone</th><th style={cell}></th></tr>
-          </thead>
-          <tbody>
-            {users.map(u => (
-              <tr key={u.user_id}>
-                <td style={cell}>{u.name ?? "—"}</td>
-                <td style={cell}>{u.email}</td>
-                <td style={cell}>{u.phone_number ?? "—"}</td>
-                <td style={cell}>
-                  {u.role === "admin" ? "Admin" : <button onClick={() => remove(u)}>Delete</button>}
-                </td>
+    <section className="ad-glass ad-users-card">
+      <h1 className="ad-title">Users</h1>
+      <p className="ad-sub">{users ? `${users.length} registered` : "Everyone with an account"}</p>
+
+      {error && <p className="ad-note err" role="alert">{error}</p>}
+      {!users && !error && <p className="ad-note info" role="status">Loading users...</p>}
+
+      {users && (
+        <div className="ad-table-wrap">
+          <table className="ad-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Status</th>
+                <th>Action</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {users.map((u) => (
+                <tr key={u.user_id}>
+                  <td>{u.name || "—"}</td>
+                  <td>{u.email}</td>
+                  <td>{u.phone_number || "—"}</td>
+                  <td>{u.is_active ? "Active" : "Deactivated"}</td>
+                  <td>
+                    {u.role === "admin" ? (
+                      "Admin"
+                    ) : (
+                      <button type="button" className="ad-delete" aria-label={`Delete ${u.email}`}
+                        disabled={deletingId !== null} onClick={() => remove(u)}>
+                        {deletingId === u.user_id ? "Deleting..." : "Delete"}
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
-    </div>
+    </section>
   );
 }
