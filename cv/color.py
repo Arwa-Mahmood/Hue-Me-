@@ -137,8 +137,10 @@ def analyse_lab(lab):
         "summary": f"{season} palette - {undertone} undertone, {depth} depth.",
     }
 
+
 def analyse_hex(hex_code):
-    return analyse_lab(hex_to_lab(hex_code))
+    full = analyse_lab(hex_to_lab(hex_code))
+    return {k: full[k] for k in ("lab", "ita", "depth", "undertone", "season", "confidence")}
 
 
 # ----------sprint 2 - Manual tone correction  ----------
