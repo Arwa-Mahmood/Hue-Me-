@@ -20,6 +20,15 @@ from profiles.router import router as profile_router
 from profiles.store import init_profiles
 from accessibility.router import router as accessibility_router
 from accessibility.store import init_accessibility
+from wardrobe.router import router as wardrobe_router
+from wardrobe.store import init_wardrobe
+from history.router import router as history_router
+from history.store import init_history
+from preferences.router import router as preferences_router
+from preferences.store import init_preferences
+from preview.router import router as preview_router
+from analysis.router import router as analysis_router #sprint 2
+from analysis.store import init_analysis
 
 import os
 
@@ -45,6 +54,11 @@ def health():
 app.include_router(auth_router)
 app.include_router(profile_router)
 app.include_router(accessibility_router)
+app.include_router(wardrobe_router)
+app.include_router(history_router)
+app.include_router(preferences_router)
+app.include_router(preview_router)
+app.include_router(analysis_router)
 
 # Ayesha's admin API (backend/admin_backend) served from this same app,
 # so the frontend talks to one backend. Only its API routes are added (not its /docs),
@@ -60,4 +74,8 @@ def startup():
     init_db()
     init_profiles()
     init_accessibility()
+    init_wardrobe()
+    init_history()
+    init_preferences()
     seed_admin()
+    init_analysis()
