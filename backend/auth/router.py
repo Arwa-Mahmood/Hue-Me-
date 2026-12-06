@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
-from auth.schemas import SignupIn, LoginIn, ForgotIn, ResetIn, TokenOut, UserOut, VerifyIn
+from auth.schemas import SignupIn, LoginIn, ForgotIn, ResetIn, TokenOut, UserOut, VerifyIn, DeleteAccountIn
 from auth.security import hash_password, verify_password, create_token
 from auth.otp import create_otp, check_otp
 from auth.email_utils import send_otp
@@ -14,7 +14,8 @@ def signup(data: SignupIn):
     email = data.email.lower()
     if store.get_user(email):
         raise HTTPException(409, "Email already registered")
-    store.save_pending(email, hash_password(data.password))
+    store.save_pending(email, hash_password(data.password),
+                       data.name.strip() if data.name else None, data.phone_number)
     send_otp(email, create_otp(email, "signup"))
     return {"message": "Verification code sent"}
 
@@ -25,7 +26,8 @@ def verify_signup(data: VerifyIn):
     pending = store.get_pending(email)
     if not pending or not check_otp(email, data.otp, "signup"):
         raise HTTPException(400, "Invalid or expired code")
-    user = store.create_user(email, pending["password_hash"])
+    user = store.create_user(email, pending["password_hash"], "user",
+                             pending["name"], pending["phone_number"])
     store.delete_pending(email)
     return TokenOut(access_token=create_token(email, user["role"]), role=user["role"])
 
@@ -58,3 +60,12 @@ def reset_password(data: ResetIn):
 @router.get("/me", response_model=UserOut)
 def me(user=Depends(get_current_user)):
     return user
+
+@router.delete("/me")
+def delete_me(data: DeleteAccountIn, user=Depends(get_current_user)):
+    if user["role"] == "admin":
+        raise HTTPException(400, "Admin account cannot be deleted")
+    if not verify_password(data.password, user["password_hash"]):
+        raise HTTPException(403, "Incorrect password")
+    store.delete_user(user["user_id"], user["email"])
+    return {"message": "Account deleted"}
