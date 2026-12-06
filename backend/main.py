@@ -27,6 +27,8 @@ from history.store import init_history
 from preferences.router import router as preferences_router
 from preferences.store import init_preferences
 from preview.router import router as preview_router
+from analysis.router import router as analysis_router #sprint 2
+from analysis.store import init_analysis
 
 import os
 
@@ -56,6 +58,7 @@ app.include_router(wardrobe_router)
 app.include_router(history_router)
 app.include_router(preferences_router)
 app.include_router(preview_router)
+app.include_router(analysis_router)
 
 # Ayesha's admin API (backend/admin_backend) served from this same app,
 # so the frontend talks to one backend. Only its API routes are added (not its /docs),
@@ -75,3 +78,4 @@ def startup():
     init_history()
     init_preferences()
     seed_admin()
+    init_analysis()
