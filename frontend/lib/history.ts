@@ -1,5 +1,6 @@
 // Analysis history (/history on the backend): every colour analysis the user has run.
 import { api } from "@/lib/api";
+import type { Category, MatchResult, Swatch, WearColour } from "@/lib/colour";
 import type { Season } from "@/lib/profile";
 
 export interface HistoryItem {
@@ -22,9 +23,21 @@ export interface HistoryDetail extends HistoryItem {
   details: Record<string, unknown>;
 }
 
+// The colours and products for one past analysis (backend/analysis/router.py past_results)
+export interface PastResults {
+  season: Season;
+  summary: string;
+  wear: WearColour[];
+  wear_note: string;
+  avoid: Swatch[];
+  matches: Record<Category, MatchResult>;
+  frame_colours: Swatch[];
+}
+
 export const historyApi = {
   list: () => api<HistoryItem[]>("/history", { auth: true }),
   get: (id: number | string) => api<HistoryDetail>(`/history/${id}`, { auth: true }),
+  results: (id: number | string) => api<PastResults>(`/history/${id}/results`, { auth: true }),
   remove: (id: number) => api<unknown>(`/history/${id}`, { method: "DELETE", auth: true }),
 };
 

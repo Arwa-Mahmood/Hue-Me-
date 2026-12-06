@@ -38,6 +38,17 @@
 .hs-btn:hover { background: var(--hm-hover); }
 .hs-btn-danger { color: var(--hm-error); }
 
+/* One past analysis: its colours and products */
+.hs-swatches { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+.hs-swatches li {
+  display: inline-flex; align-items: center; gap: 8px; padding: 5px 6px 5px 6px; border-radius: 999px;
+  background: var(--hm-tint); border: 1px solid var(--hm-line); font-size: 14.5px;
+}
+.hs-swatches li > span:not(.app-dot) { padding-right: 4px; }
+.hs-swatches .hs-btn { padding: 3px 10px; font-size: 13px; }
+.hs-sub { margin-top: 18px; }
+.hs-products { margin-top: 14px; }
+
 .hs-dl { margin: 0; display: flex; flex-direction: column; gap: 10px; }
 .hs-dl div {
   display: flex; justify-content: space-between; gap: 12px; padding-bottom: 10px;

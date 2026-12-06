@@ -64,7 +64,7 @@ export default function AnalysePage() {
     }
   };
 
-  // The selfie is kept in this tab's memory too, so Try on can use it without asking again
+  // The selfie is also kept on this device (lib/selfie.ts), so Try on can use it without asking again
   const analysePhoto = () => file && run(() => colourApi.uploadPhoto(file).then(() => setSelfie(file)));
 
   const analyseShade = () => {
