@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { API_URL, ApiError, auth, clearSession, getToken } from "@/lib/api";
 import SpectrumPicker from "@/components/SpectrumPicker";
+import AdminUsers from "./AdminUsers";
 
 const CATEGORIES = ["Foundation", "Concealer", "Lipstick", "Blush"];
 const HEX = /^#[0-9A-Fa-f]{6}$/;
@@ -10,6 +11,7 @@ export default function AdminPage() {
   // Integration: only logged-in admins can use this page
   const [allowed, setAllowed] = useState(false);
   const [adminEmail, setAdminEmail] = useState("");
+  const [tab, setTab] = useState<"products" | "users">("products");
   useEffect(() => {
     if (!getToken()) return window.location.replace("/login");
     auth.me()
@@ -157,6 +159,18 @@ export default function AdminPage() {
         </div>
       </header>
 
+      <nav className="ad-tabs" aria-label="Admin sections">
+        <button type="button" className="ad-tab" aria-current={tab === "products" ? "page" : undefined}
+          onClick={() => setTab("products")}>Products</button>
+        <button type="button" className="ad-tab" aria-current={tab === "users" ? "page" : undefined}
+          onClick={() => setTab("users")}>Users</button>
+      </nav>
+
+      {tab === "users" ? (
+      <main className="ad-layout ad-layout-single">
+        <AdminUsers />
+      </main>
+      ) : (
       <main className="ad-layout">
         {/* Form */}
         <section className="ad-glass ad-form-card">
@@ -251,6 +265,7 @@ export default function AdminPage() {
           </div>
         </aside>
       </main>
+      )}
     </div>
   );
 }
@@ -316,11 +331,38 @@ const AD_STYLES = `
   }
   .ad-menu button:hover { background: var(--hm-hover); }
 
+  /* Products / Users tabs */
+  .ad-tabs { display: flex; gap: 8px; max-width: 960px; margin: 0 auto; padding: 24px 24px 0; }
+  .ad-tab {
+    height: 44px; padding: 0 20px; border-radius: 999px;
+    background: var(--hm-surface-soft); border: 1px solid var(--hm-field-line); font-size: 15px;
+  }
+  .ad-tab:hover { background: var(--hm-hover); }
+  .ad-tab[aria-current] { background: var(--hm-badge); border-color: var(--hm-badge); color: var(--hm-on-badge); }
+
   /* Layout */
   .ad-layout {
     max-width: 960px; margin: 0 auto; padding: 40px 24px 0;
     display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 22px; align-items: start;
   }
+
+  .ad-layout.ad-layout-single { grid-template-columns: minmax(0, 1fr); max-width: 960px; }
+
+  /* Users list */
+  .ad-users-card { padding: 32px 34px 30px; }
+  .ad-users-card .ad-note { margin-top: 20px; }
+  .ad-table-wrap { margin-top: 20px; overflow-x: auto; }
+  .ad-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .ad-table th, .ad-table td { padding: 12px; text-align: left; border-bottom: 1px solid var(--hm-field-line); }
+  .ad-table th { font-size: 13px; font-weight: 500; color: var(--hm-muted); }
+  .ad-table tbody tr:last-child td { border-bottom: 0; }
+  .ad-delete {
+    height: 36px; padding: 0 14px; border-radius: 999px;
+    background: transparent; border: 1px solid var(--hm-error-line);
+  }
+  .ad-page .ad-delete { color: var(--hm-error); }
+  .ad-delete:hover:not(:disabled) { background: var(--hm-error-bg); }
+  .ad-delete:disabled { opacity: .65; cursor: wait; }
 
   /* Frosted glass (from your snippet: blur 14px + saturate 160%, white edge, inner highlight, shadow),
      tuned for our light background. The blur sits on ::before, behind the content, so the text
@@ -430,7 +472,8 @@ const AD_STYLES = `
     .ad-badge { font-size: 13px; padding: 4px 10px; }
     .ad-layout { padding: 20px 16px 0; gap: 20px; }
     .ad-glass { border-radius: 22px; }
-    .ad-form-card { padding: 24px 18px 22px; }
+    .ad-form-card, .ad-users-card { padding: 24px 18px 22px; }
+    .ad-tabs { padding: 16px 16px 0; }
     .ad-title { font-size: 30px; }
     .ad-form { margin-top: 22px; gap: 16px; }
     .ad-input { height: 46px; }
