@@ -1,4 +1,4 @@
-/* History pages extras. Base layout and cards come from dashboard.css (db- classes);
+/* History pages extras. Base layout and cards come from components/AppShell.css (app- classes);
    everything here uses an hs- prefix and the --hm-* tokens from app/theme.css. */
 
 .hs-list { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
@@ -14,9 +14,9 @@
 }
 .hs-main { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .hs-main strong { font-family: var(--font-young-serif), Georgia, serif; font-weight: 400; font-size: 20px; }
-.hs-main .db-muted { margin: 0; text-transform: capitalize; }
+.hs-main .app-muted { margin: 0; text-transform: capitalize; }
 .hs-side { display: flex; flex-direction: column; align-items: flex-end; text-align: right; font-size: 15px; }
-.hs-side .db-muted { margin: 0; }
+.hs-side .app-muted { margin: 0; }
 .hs-arrow { font-size: 24px; color: var(--hm-muted); }
 
 .hs-back { margin-top: 0; align-self: flex-start; }

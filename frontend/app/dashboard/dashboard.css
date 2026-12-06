@@ -1,89 +1,4 @@
-/* Dashboard page. Plain global CSS with a db- prefix (CSS modules don't work with this
-   project's Turbopack setup). Colours come from the --hm-* tokens in app/theme.css, so
-   night mode and high contrast work here too. */
-
-.db-page {
-  min-height: 100vh;
-  min-height: 100dvh;
-  color: var(--hm-ink);
-  font-family: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
-  font-size: 16px;
-  line-height: 1.45;
-  background: var(--hm-page-bg) center / cover no-repeat fixed;
-  background-image: var(--hm-page-image);
-  padding-bottom: 56px;
-}
-.db-page *, .db-page *::before, .db-page *::after { box-sizing: border-box; }
-.db-page :where(button) { font: inherit; color: inherit; cursor: pointer; }
-.db-page :focus-visible { outline: 2px solid var(--hm-focus); outline-offset: 2px; }
-
-/* Top bar */
-.db-topbar {
-  display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  padding: 28px 48px 8px;
-}
-.db-logo {
-  font-family: var(--font-young-serif), Georgia, serif;
-  font-size: 40px; line-height: 1; letter-spacing: -0.01em;
-}
-.db-nav { display: flex; align-items: center; gap: 6px; }
-.db-nav a, .db-nav button {
-  padding: 9px 14px; border: 0; border-radius: 999px; background: none;
-  color: var(--hm-warm-text); font-size: 16px; text-decoration: none;
-}
-.db-nav a:hover, .db-nav button:hover { background: var(--hm-hover); }
-.db-nav a[aria-current="page"] { background: var(--hm-pill); color: var(--hm-ink); }
-
-.db-container {
-  max-width: 920px; margin: 0 auto; padding: 24px 16px 0;
-  display: flex; flex-direction: column; gap: 24px;
-}
-
-/* Frosted card, same look as the ME page (blur on ::before keeps the text crisp) */
-.db-card {
-  position: relative; isolation: isolate; margin: 0;
-  border-radius: 26px;
-  background: var(--hm-surface);
-  border: 1px solid var(--hm-surface-line);
-  box-shadow: var(--hm-surface-shadow);
-}
-.db-card::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
-  -webkit-backdrop-filter: var(--hm-surface-blur);
-  backdrop-filter: var(--hm-surface-blur);
-}
-.db-pad { padding: 26px 30px; }
-
-.db-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-.db-wide { grid-column: 1 / -1; }
-
-/* Text */
-.db-h1, .db-h2, .db-h3 { margin: 0; font-family: var(--font-young-serif), Georgia, serif; font-weight: 400; }
-.db-h1 { font-size: 34px; line-height: 1.1; overflow-wrap: anywhere; }
-.db-h2 { font-size: 28px; line-height: 1.2; }
-.db-h3 { font-size: 21px; line-height: 1.2; }
-.db-label {
-  margin: 0 0 16px; font-size: 13px; font-weight: 600;
-  letter-spacing: 0.12em; text-transform: uppercase; color: var(--hm-soft-ink);
-}
-.db-label-out { margin: 0 0 12px 6px; }
-.db-muted { margin: 6px 0 0; color: var(--hm-muted); }
-.db-small { font-size: 14.5px; }
-.db-text { margin: 18px 0 0; }
-.db-error { color: var(--hm-error); background: var(--hm-error-bg); border-color: var(--hm-error-line); }
-.db-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.db-row .db-label { margin-bottom: 14px; }
-
-.db-link { display: inline-block; margin-top: 16px; color: var(--hm-link); text-underline-offset: 4px; }
-.db-row .db-link { margin-top: 0; }
-.db-link:hover { color: var(--hm-link-hover); }
-
-.db-button {
-  display: inline-block; margin-top: 20px; padding: 13px 24px; border-radius: 14px;
-  background: var(--hm-pink); color: var(--hm-on-pink); font-size: 17px; font-weight: 500;
-  text-decoration: none; box-shadow: 0 8px 18px var(--hm-pink-shadow);
-}
-.db-button:hover { background: var(--hm-pink-hover); }
+/* Dashboard page (db- prefix). Shared card/text styles are in components/AppShell.css. */
 
 /* Welcome card */
 .db-hero {
@@ -112,34 +27,23 @@
 }
 .db-facts span { font-size: 13px; color: var(--hm-muted); text-transform: none; }
 
-/* Confidence meter */
+/* Why this season */
+.db-first { margin-top: 0; }
 .db-confidence { margin-top: 20px; }
 .db-confidence-head { display: flex; justify-content: space-between; font-size: 15px; margin-bottom: 8px; }
 .db-bar { height: 10px; border-radius: 999px; background: var(--hm-skeleton); overflow: hidden; }
 .db-bar span { display: block; height: 100%; border-radius: inherit; background: var(--hm-accent); }
 
-/* Saved colours */
-.db-chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.db-chip {
-  display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 10px;
-  border-radius: 999px; background: var(--hm-chip); border: 1px solid var(--hm-field-line); font-size: 15px;
-}
-.db-dot { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--hm-swatch-edge); }
+/* Explore tiles */
+.db-label-out { margin: 0 0 12px 6px; }
+.db-explore { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px; }
+.db-tile { display: block; color: inherit; text-decoration: none; transition: transform .15s; }
+.db-tile:hover { transform: translateY(-2px); }
+.db-tile:hover .app-h3 { color: var(--hm-link); }
 
-/* Coming soon */
-.db-soon { opacity: 0.75; border-style: dashed; }
-
-/* Phones */
-@media (max-width: 700px) {
-  .db-page { background-image: var(--hm-page-image-small); background-attachment: scroll; }
-  .db-grid { grid-template-columns: 1fr; }
+@media (max-width: 760px) {
+  .db-explore { grid-template-columns: 1fr; }
 }
 @media (max-width: 520px) {
-  .db-topbar { padding: 18px 12px 4px; flex-wrap: wrap; row-gap: 6px; }
-  .db-logo { font-size: 32px; }
-  .db-nav a, .db-nav button { padding: 8px 10px; font-size: 15px; }
   .db-hero { flex-direction: column; align-items: flex-start; padding: 24px 20px; }
-  .db-pad { padding: 22px 20px; }
-  .db-h1 { font-size: 28px; }
-  .db-h2 { font-size: 24px; }
 }

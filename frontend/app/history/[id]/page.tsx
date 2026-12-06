@@ -6,7 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import { ApiError, clearSession, getToken } from "@/lib/api";
 import { HistoryDetail, SOURCE_TEXT, formatDate, historyApi } from "@/lib/history";
 import { DEPTH_TEXT, Depth, SEASON_TEXT, confidenceLabel } from "@/lib/profile";
-import AppTopBar from "@/components/AppTopBar";
+import AppShell from "@/components/AppShell";
 import "../../dashboard/dashboard.css";
 import "../history.css";
 
@@ -16,7 +16,7 @@ type Load = "loading" | "ready" | "missing" | "offline";
 // Cache Components the part that reads it must sit inside <Suspense>.
 export default function HistoryDetailPage() {
   return (
-    <Suspense fallback={<div className="db-page" />}>
+    <Suspense fallback={<div className="app-page" />}>
       <HistoryDetailContent />
     </Suspense>
   );
@@ -68,42 +68,39 @@ function HistoryDetailContent() {
   const depth = entry?.depth as Depth | null | undefined;
 
   return (
-    <div className="db-page">
-      <AppTopBar current="/history" />
+    <AppShell current="/history">
+        <Link href="/history" className="app-link hs-back">‹ All analyses</Link>
 
-      <main className="db-container">
-        <Link href="/history" className="db-link hs-back">‹ All analyses</Link>
-
-        {load === "loading" && <p className="db-card db-pad db-muted" role="status">Loading…</p>}
+        {load === "loading" && <p className="app-card app-pad app-muted" role="status">Loading…</p>}
         {load === "missing" && (
-          <p className="db-card db-pad db-error" role="alert">This analysis doesn&apos;t exist or was deleted.</p>
+          <p className="app-card app-pad app-error" role="alert">This analysis doesn&apos;t exist or was deleted.</p>
         )}
         {load === "offline" && (
-          <p className="db-card db-pad db-error" role="alert">
+          <p className="app-card app-pad app-error" role="alert">
             Can&apos;t reach the server right now. Try again in a moment.
           </p>
         )}
 
         {load === "ready" && entry && (
-          <div className="db-grid">
-            <section className="db-card db-pad" aria-labelledby="hs-season">
-              <p className="db-label">{formatDate(entry.created_at)}</p>
+          <div className="app-grid">
+            <section className="app-card app-pad" aria-labelledby="hs-season">
+              <p className="app-label">{formatDate(entry.created_at)}</p>
               <div className="db-season">
                 <span className="db-skin" style={{ backgroundColor: entry.skin_hex }} aria-hidden="true" />
                 <div>
-                  <h1 className="db-h2" id="hs-season">{entry.season}</h1>
-                  <p className="db-muted db-small">Skin shade {entry.skin_hex}</p>
+                  <h1 className="app-h2" id="hs-season">{entry.season}</h1>
+                  <p className="app-muted app-small">Skin shade {entry.skin_hex}</p>
                 </div>
               </div>
               <ul className="db-facts">
                 <li><span>Undertone</span>{entry.undertone}</li>
                 <li><span>Depth</span>{depth ? DEPTH_TEXT[depth] || depth : "—"}</li>
               </ul>
-              {SEASON_TEXT[entry.season] && <p className="db-text">{SEASON_TEXT[entry.season]}</p>}
+              {SEASON_TEXT[entry.season] && <p className="app-text">{SEASON_TEXT[entry.season]}</p>}
             </section>
 
-            <section className="db-card db-pad" aria-labelledby="hs-details">
-              <p className="db-label" id="hs-details">Details</p>
+            <section className="app-card app-pad" aria-labelledby="hs-details">
+              <p className="app-label" id="hs-details">Details</p>
               <dl className="hs-dl">
                 <div><dt>Method</dt><dd>{SOURCE_TEXT[entry.source] || entry.source}</dd></div>
                 {entry.detected_undertone && entry.detected_undertone !== entry.undertone && (
@@ -127,7 +124,7 @@ function HistoryDetailContent() {
               <div className="hs-delete">
                 {confirming ? (
                   <>
-                    <span className="db-small">Delete this analysis?</span>
+                    <span className="app-small">Delete this analysis?</span>
                     <button type="button" className="hs-danger" onClick={remove} disabled={deleting}>
                       {deleting ? "Deleting…" : "Yes, delete"}
                     </button>
@@ -144,7 +141,6 @@ function HistoryDetailContent() {
             </section>
           </div>
         )}
-      </main>
-    </div>
+      </AppShell>
   );
 }

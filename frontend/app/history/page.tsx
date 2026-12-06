@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ApiError, clearSession, getToken } from "@/lib/api";
 import { HistoryItem, SOURCE_TEXT, formatDate, historyApi } from "@/lib/history";
 import { confidenceLabel } from "@/lib/profile";
-import AppTopBar from "@/components/AppTopBar";
+import AppShell from "@/components/AppShell";
 import "../dashboard/dashboard.css";
 import "./history.css";
 
@@ -38,35 +38,32 @@ export default function HistoryPage() {
   }, []);
 
   return (
-    <div className="db-page">
-      <AppTopBar current="/history" />
-
-      <main className="db-container">
-        <section className="db-card db-hero">
+    <AppShell current="/history">
+        <section className="app-card db-hero">
           <div>
-            <h1 className="db-h1">Analysis history</h1>
-            <p className="db-muted">Every colour analysis you&apos;ve run, newest first.</p>
+            <h1 className="app-h1">Analysis history</h1>
+            <p className="app-muted">Every colour analysis you&apos;ve run, newest first.</p>
           </div>
         </section>
 
-        {load === "loading" && <p className="db-card db-pad db-muted" role="status">Loading your history…</p>}
+        {load === "loading" && <p className="app-card app-pad app-muted" role="status">Loading your history…</p>}
         {load === "offline" && (
-          <p className="db-card db-pad db-error" role="alert">
+          <p className="app-card app-pad app-error" role="alert">
             Can&apos;t reach the server right now. Try again in a moment.
           </p>
         )}
 
         {load === "ready" && !items.length && (
-          <section className="db-card db-pad">
-            <h2 className="db-h2">No analyses yet</h2>
-            <p className="db-muted">Save your skin shade in your profile and your first analysis will show up here.</p>
-            <Link href="/me" className="db-button">Go to my profile</Link>
+          <section className="app-card app-pad">
+            <h2 className="app-h2">No analyses yet</h2>
+            <p className="app-muted">Save your skin shade in your profile and your first analysis will show up here.</p>
+            <Link href="/me" className="app-button">Go to my profile</Link>
           </section>
         )}
 
         {load === "ready" && items.length > 0 && (
-          <section className="db-card db-pad" aria-labelledby="hs-list">
-            <p className="db-label" id="hs-list">{items.length} {items.length === 1 ? "analysis" : "analyses"}</p>
+          <section className="app-card app-pad" aria-labelledby="hs-list">
+            <p className="app-label" id="hs-list">{items.length} {items.length === 1 ? "analysis" : "analyses"}</p>
             <ol className="hs-list">
               {items.map((h) => (
                 <li key={h.history_id}>
@@ -74,14 +71,14 @@ export default function HistoryPage() {
                     <span className="hs-skin" style={{ backgroundColor: h.skin_hex }} aria-hidden="true" />
                     <span className="hs-main">
                       <strong>{h.season}</strong>
-                      <span className="db-muted db-small">
+                      <span className="app-muted app-small">
                         {h.undertone} undertone · {SOURCE_TEXT[h.source] || h.source}
                       </span>
                     </span>
                     <span className="hs-side">
                       <time dateTime={h.created_at}>{formatDate(h.created_at)}</time>
                       {h.confidence != null && (
-                        <span className="db-muted db-small">{confidenceLabel(h.confidence)} confidence</span>
+                        <span className="app-muted app-small">{confidenceLabel(h.confidence)} confidence</span>
                       )}
                     </span>
                     <span className="hs-arrow" aria-hidden="true">›</span>
@@ -91,7 +88,6 @@ export default function HistoryPage() {
             </ol>
           </section>
         )}
-      </main>
-    </div>
+      </AppShell>
   );
 }

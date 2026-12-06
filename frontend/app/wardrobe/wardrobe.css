@@ -1,4 +1,4 @@
-/* Wardrobe page extras. Base layout and cards come from dashboard.css (db- classes);
+/* Wardrobe page extras. Base layout and cards come from components/AppShell.css (app- classes);
    everything here uses a wd- prefix and the --hm-* tokens from app/theme.css,
    so night mode and high contrast keep working. */
 
@@ -23,7 +23,7 @@
 }
 .wd-mine-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .wd-mine-text strong { font-weight: 500; overflow-wrap: anywhere; }
-.wd-mine-text .db-muted { margin: 0; }
+.wd-mine-text .app-muted { margin: 0; }
 .wd-remove {
   flex-shrink: 0; padding: 6px 12px; border-radius: 999px; font-size: 14px;
   border: 1px solid var(--hm-line-strong); background: var(--hm-surface-soft);

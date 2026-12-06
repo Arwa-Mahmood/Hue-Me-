@@ -4,7 +4,7 @@ import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ApiError, clearSession, getToken } from "@/lib/api";
 import { CatalogueProduct, WardrobeItem, wardrobeApi } from "@/lib/wardrobe";
-import AppTopBar from "@/components/AppTopBar";
+import AppShell from "@/components/AppShell";
 import "../dashboard/dashboard.css";
 import "./wardrobe.css";
 
@@ -118,27 +118,24 @@ export default function WardrobePage() {
   };
 
   return (
-    <div className="db-page">
-      <AppTopBar current="/wardrobe" />
-
-      <main className="db-container">
-        <section className="db-card db-hero">
+    <AppShell current="/wardrobe">
+        <section className="app-card db-hero">
           <div>
-            <h1 className="db-h1">Wardrobe</h1>
-            <p className="db-muted">Browse clothes, pick a colour, and build your own wardrobe.</p>
+            <h1 className="app-h1">Wardrobe</h1>
+            <p className="app-muted">Browse clothes, pick a colour, and build your own wardrobe.</p>
           </div>
           <Link href="/preview" className="wd-tryon">Try colours on my photo</Link>
         </section>
 
-        {load === "loading" && <p className="db-card db-pad db-muted" role="status">Loading the wardrobe…</p>}
+        {load === "loading" && <p className="app-card app-pad app-muted" role="status">Loading the wardrobe…</p>}
         {load === "offline" && (
-          <p className="db-card db-pad db-error" role="alert">
+          <p className="app-card app-pad app-error" role="alert">
             Can&apos;t reach the server right now. Try again in a moment.
           </p>
         )}
 
         {message && (
-          <p className={`db-card db-pad ${message.error ? "db-error" : "wd-ok"}`} role={message.error ? "alert" : "status"}>
+          <p className={`app-card app-pad ${message.error ? "app-error" : "wd-ok"}`} role={message.error ? "alert" : "status"}>
             {message.text}
           </p>
         )}
@@ -146,10 +143,10 @@ export default function WardrobePage() {
         {load === "ready" && (
           <>
             {/* My wardrobe */}
-            <section className="db-card db-pad" aria-labelledby="wd-mine">
-              <div className="db-row">
-                <p className="db-label" id="wd-mine">My wardrobe</p>
-                <span className="db-muted db-small">{items.length} {items.length === 1 ? "piece" : "pieces"}</span>
+            <section className="app-card app-pad" aria-labelledby="wd-mine">
+              <div className="app-row">
+                <p className="app-label" id="wd-mine">My wardrobe</p>
+                <span className="app-muted app-small">{items.length} {items.length === 1 ? "piece" : "pieces"}</span>
               </div>
               {items.length ? (
                 <ul className="wd-mine">
@@ -158,7 +155,7 @@ export default function WardrobePage() {
                       <span className="wd-swatch" style={{ backgroundColor: i.colour_hex }} aria-hidden="true" />
                       <div className="wd-mine-text">
                         <strong>{i.name}</strong>
-                        <span className="db-muted db-small">
+                        <span className="app-muted app-small">
                           {i.category}
                           {i.colour_name ? ` · ${i.colour_name}` : ""}
                         </span>
@@ -176,13 +173,13 @@ export default function WardrobePage() {
                   ))}
                 </ul>
               ) : (
-                <p className="db-muted">Nothing here yet. Add pieces from the catalogue below, or add your own.</p>
+                <p className="app-muted">Nothing here yet. Add pieces from the catalogue below, or add your own.</p>
               )}
             </section>
 
             {/* Catalogue */}
-            <section className="db-card db-pad" aria-labelledby="wd-cat">
-              <p className="db-label" id="wd-cat">Clothing catalogue</p>
+            <section className="app-card app-pad" aria-labelledby="wd-cat">
+              <p className="app-label" id="wd-cat">Clothing catalogue</p>
               <div className="wd-filters" role="group" aria-label="Filter by category">
                 {["All", ...categories].map((c) => (
                   <button
@@ -210,8 +207,8 @@ export default function WardrobePage() {
                           style={{ backgroundColor: colour?.hex || "var(--hm-skeleton)" }}
                           aria-hidden="true"
                         />
-                        <p className="db-muted db-small wd-brand">{p.brand} · {p.category}</p>
-                        <h3 className="db-h3">{p.name}</h3>
+                        <p className="app-muted app-small wd-brand">{p.brand} · {p.category}</p>
+                        <h3 className="app-h3">{p.name}</h3>
                         {p.colours.length ? (
                           <div className="wd-colours" role="radiogroup" aria-label={`Colours for ${p.name}`}>
                             {p.colours.map((c, ci) => (
@@ -229,9 +226,9 @@ export default function WardrobePage() {
                             ))}
                           </div>
                         ) : (
-                          <p className="db-muted db-small">No colours listed yet.</p>
+                          <p className="app-muted app-small">No colours listed yet.</p>
                         )}
-                        {colour && <p className="db-small wd-colour-name">{colour.name}</p>}
+                        {colour && <p className="app-small wd-colour-name">{colour.name}</p>}
                         <div className="wd-actions">
                           <button
                             type="button"
@@ -242,7 +239,7 @@ export default function WardrobePage() {
                             {owned ? "In your wardrobe" : "Add to wardrobe"}
                           </button>
                           {p.buy_link && (
-                            <a className="db-link wd-buy" href={p.buy_link} target="_blank" rel="noopener noreferrer">
+                            <a className="app-link wd-buy" href={p.buy_link} target="_blank" rel="noopener noreferrer">
                               Buy
                             </a>
                           )}
@@ -252,7 +249,7 @@ export default function WardrobePage() {
                   })}
                 </ul>
               ) : (
-                <p className="db-muted">
+                <p className="app-muted">
                   {catalogue.length
                     ? "No clothes in this category yet."
                     : "The catalogue is empty for now. You can still add your own pieces below."}
@@ -261,8 +258,8 @@ export default function WardrobePage() {
             </section>
 
             {/* Own piece */}
-            <section className="db-card db-pad" aria-labelledby="wd-own">
-              <p className="db-label" id="wd-own">Add my own piece</p>
+            <section className="app-card app-pad" aria-labelledby="wd-own">
+              <p className="app-label" id="wd-own">Add my own piece</p>
               <form className="wd-form" onSubmit={addOwn}>
                 <label className="wd-field">
                   <span>Name</span>
@@ -309,7 +306,6 @@ export default function WardrobePage() {
             </section>
           </>
         )}
-      </main>
-    </div>
+      </AppShell>
   );
 }

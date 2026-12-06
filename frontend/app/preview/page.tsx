@@ -2,9 +2,8 @@
 
 import { useEffect } from "react";
 import { getToken } from "@/lib/api";
-import AppTopBar from "@/components/AppTopBar";
+import AppShell from "@/components/AppShell";
 import TryOnPreview from "@/components/tryon/TryOnPreview";
-import "../dashboard/dashboard.css";
 
 // Static Preview (US17): try lipstick, glasses or a clothing colour on your own photo.
 export default function PreviewPage() {
@@ -13,11 +12,8 @@ export default function PreviewPage() {
   }, []);
 
   return (
-    <div className="db-page">
-      <AppTopBar current="/preview" />
-      <main className="db-container">
+    <AppShell current="/preview">
         <TryOnPreview />
-      </main>
-    </div>
+      </AppShell>
   );
 }

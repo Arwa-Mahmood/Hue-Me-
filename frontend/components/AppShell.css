@@ -1,0 +1,130 @@
+/* Shared frame for every logged-in page (Dashboard, My colours, Outfits, Wardrobe, Try on, History).
+   Plain global CSS with an app- prefix (CSS modules don't work with this project's
+   Turbopack setup). Colours come from the --hm-* tokens in app/theme.css, so night mode
+   and high contrast work everywhere. */
+
+.app-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: var(--hm-ink);
+  font-family: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+  background: var(--hm-page-bg) center / cover no-repeat fixed;
+  background-image: var(--hm-page-image);
+  padding-bottom: 56px;
+}
+.app-page *, .app-page *::before, .app-page *::after { box-sizing: border-box; }
+.app-page :where(button, input, select) { font: inherit; color: inherit; }
+.app-page :where(button) { cursor: pointer; }
+.app-page :focus-visible { outline: 2px solid var(--hm-focus); outline-offset: 2px; }
+
+/* Top bar */
+.app-topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 28px 48px 8px;
+}
+.app-logo {
+  font-family: var(--font-young-serif), Georgia, serif;
+  font-size: 40px; line-height: 1; letter-spacing: -0.01em;
+  color: var(--hm-ink); text-decoration: none;
+}
+.app-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px; }
+.app-nav a, .app-nav button {
+  padding: 9px 13px; border: 0; border-radius: 999px; background: none;
+  color: var(--hm-warm-text); font-size: 15.5px; text-decoration: none; white-space: nowrap;
+}
+.app-nav a:hover, .app-nav button:hover { background: var(--hm-hover); }
+.app-nav a[aria-current="page"] { background: var(--hm-pill); color: var(--hm-ink); }
+
+.app-container {
+  max-width: 980px; margin: 0 auto; padding: 24px 16px 0;
+  display: flex; flex-direction: column; gap: 24px;
+}
+
+/* Frosted card (blur on ::before keeps the text crisp) */
+.app-card {
+  position: relative; isolation: isolate; margin: 0;
+  border-radius: 26px;
+  background: var(--hm-surface);
+  border: 1px solid var(--hm-surface-line);
+  box-shadow: var(--hm-surface-shadow);
+}
+.app-card::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  -webkit-backdrop-filter: var(--hm-surface-blur);
+  backdrop-filter: var(--hm-surface-blur);
+}
+.app-pad { padding: 26px 30px; }
+
+.app-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.app-wide { grid-column: 1 / -1; }
+
+/* Text */
+.app-h1, .app-h2, .app-h3 { margin: 0; font-family: var(--font-young-serif), Georgia, serif; font-weight: 400; }
+.app-h1 { font-size: 34px; line-height: 1.1; overflow-wrap: anywhere; }
+.app-h2 { font-size: 28px; line-height: 1.2; }
+.app-h3 { font-size: 21px; line-height: 1.2; }
+.app-label {
+  margin: 0 0 16px; font-size: 13px; font-weight: 600;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--hm-soft-ink);
+}
+.app-muted { margin: 6px 0 0; color: var(--hm-muted); }
+.app-small { font-size: 14.5px; }
+.app-text { margin: 18px 0 0; }
+.app-error { color: var(--hm-error); background: var(--hm-error-bg); border-color: var(--hm-error-line); }
+.app-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.app-row .app-label { margin-bottom: 14px; }
+
+.app-link { display: inline-block; margin-top: 16px; color: var(--hm-link); text-underline-offset: 4px; }
+.app-row .app-link { margin-top: 0; }
+.app-link:hover { color: var(--hm-link-hover); }
+
+.app-button {
+  display: inline-block; margin-top: 20px; padding: 13px 24px; border: 0; border-radius: 14px;
+  background: var(--hm-pink); color: var(--hm-on-pink); font-size: 17px; font-weight: 500;
+  text-decoration: none; box-shadow: 0 8px 18px var(--hm-pink-shadow);
+}
+.app-button:hover:not(:disabled) { background: var(--hm-pink-hover); }
+.app-button:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+
+/* Pill toggle (radio group of buttons) */
+.app-segment {
+  display: inline-flex; padding: 4px; gap: 2px;
+  border: 1px solid var(--hm-line-strong); border-radius: 999px; background: var(--hm-surface-soft);
+}
+.app-segment button {
+  padding: 8px 18px; border: 1px solid transparent; border-radius: 999px; background: none; font-size: 15px;
+}
+.app-segment button:hover { background: var(--hm-hover); }
+.app-segment button[aria-checked="true"] { background: var(--hm-selected-strong); border-color: var(--hm-selected-line); }
+
+/* Colour chips and dots */
+.app-chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.app-chip {
+  display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 10px;
+  border-radius: 999px; background: var(--hm-chip); border: 1px solid var(--hm-field-line); font-size: 15px;
+}
+.app-dot { width: 16px; height: 16px; flex-shrink: 0; border-radius: 50%; border: 1.5px solid var(--hm-swatch-edge); }
+
+/* "Placeholder data" note shown on pages that use dummy data */
+.app-demo-note {
+  margin: 0; padding: 10px 14px; border-radius: 12px; font-size: 14px;
+  color: var(--hm-soft-ink); background: var(--hm-tint); border: 1px dashed var(--hm-line-dashed);
+}
+
+/* Phones */
+@media (max-width: 700px) {
+  .app-page { background-image: var(--hm-page-image-small); background-attachment: scroll; }
+  .app-grid { grid-template-columns: 1fr; }
+  .app-topbar { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .app-nav { justify-content: flex-start; }
+}
+@media (max-width: 520px) {
+  .app-topbar { padding: 18px 12px 4px; }
+  .app-logo { font-size: 32px; }
+  .app-nav a, .app-nav button { padding: 7px 10px; font-size: 14.5px; }
+  .app-pad { padding: 22px 20px; }
+  .app-h1 { font-size: 28px; }
+  .app-h2 { font-size: 24px; }
+}

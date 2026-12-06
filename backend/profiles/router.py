@@ -7,6 +7,7 @@ from pydantic import BaseModel, field_validator
 from auth.deps import get_current_user
 from cv.color import analyse_hex, map_season   # Arwa's colour module
 from profiles import store
+from history import store as history_store
 
 router = APIRouter(prefix="/profile", tags=["profile"])
 
@@ -65,7 +66,8 @@ def get_profile(user=Depends(get_current_user)):
 def save_profile(data: ProfileIn, user=Depends(get_current_user)):
     result = analyse_hex(data.skin_hex)
     undertone = data.undertone or result["undertone"]
-    return store.save_profile(user["user_id"], {
+    old = store.get_profile(user["user_id"])
+    saved = store.save_profile(user["user_id"], {
         "skin_hex": data.skin_hex,
         "undertone": undertone,
         "detected_undertone": result["undertone"],
@@ -75,3 +77,8 @@ def save_profile(data: ProfileIn, user=Depends(get_current_user)):
         "confidence": result["confidence"],
         "saved_colours": [c.model_dump() for c in data.saved_colours],
     })
+    # Analysis history (US18): only when the analysis itself changed, not when the user
+    # just edits their favourite colours
+    if not old or (old["skin_hex"], old["undertone"]) != (saved["skin_hex"], saved["undertone"]):
+        history_store.save_analysis(user["user_id"], {**result, **saved}, source="hex")
+    return saved

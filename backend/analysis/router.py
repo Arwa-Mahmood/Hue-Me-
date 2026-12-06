@@ -16,6 +16,7 @@ from cv import explain, matching, photo
 from cv.recommend import build_recommendations
 from profiles import store as profile_store
 from analysis import store
+from history import store as history_store
 
 router = APIRouter(tags=["analysis"])
 
@@ -51,8 +52,9 @@ def _current_analysis(user):
     return _with_summary(a)
 
 
-def _save_to_profile(user, a):
-    """New analysis replaces the profile's tone; the user's favourite colours are kept."""
+def _save_to_profile(user, a, source):
+    """New analysis replaces the profile's tone; the user's favourite colours are kept.
+    Also recorded in the analysis history (US18)."""
     old = profile_store.get_profile(user["user_id"])
     profile_store.save_profile(user["user_id"], {
         "skin_hex": a["skin_hex"],
@@ -64,6 +66,7 @@ def _save_to_profile(user, a):
         "saved_colours": (old or {}).get("saved_colours") or [],
     })
     store.set_corrected(user["user_id"], False)
+    history_store.save_analysis(user["user_id"], a, source=source)
 
 
 # ---------- 1. Photo analysis (US6 / FR6) ----------
@@ -78,7 +81,7 @@ def analyse_selfie(file: UploadFile = File(...), save: bool = True,
     finally:
         del data
     if save:
-        _save_to_profile(user, a)
+        _save_to_profile(user, a, "photo")
     return _with_summary(a)
 
 
@@ -100,7 +103,7 @@ class HexIn(BaseModel):
 def analyse_hex_code(body: HexIn, user=Depends(get_current_user)):
     a = {**analyse_hex(body.hex), "skin_hex": body.hex}
     if body.save:
-        _save_to_profile(user, a)
+        _save_to_profile(user, a, "hex")
     return _with_summary(a)
 
 
