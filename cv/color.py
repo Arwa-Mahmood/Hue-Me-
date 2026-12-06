@@ -1,4 +1,7 @@
 import math
+# ---------- shared constants ----------
+UNDERTONES = ("warm", "cool", "neutral", "olive")
+DEPTHS = ("light", "tan", "deep")
 
 # ---------- hex -> RGB -> LAB ----------
 def hex_to_rgb(hex_code):
@@ -27,6 +30,31 @@ def rgb_to_lab(r, g, b):
 
 def hex_to_lab(hex_code):
     return rgb_to_lab(*hex_to_rgb(hex_code))
+
+# ---------- Sprint 2: LAB -> RGB -> hex (needed for photo + time/season shifts) ----------
+def lab_to_rgb(lab):
+    """Exact inverse of rgb_to_lab (same D65 white). Out-of-gamut values are clipped."""
+    L, a, b = lab
+    fy = (L + 16) / 116
+    fx = fy + a / 500
+    fz = fy - b / 200
+    def finv(t):
+        t3 = t ** 3
+        return t3 if t3 > 0.008856 else (t - 16/116) / 7.787
+    X, Y, Z = finv(fx) * 0.95047, finv(fy), finv(fz) * 1.08883
+    R = 3.2404542*X - 1.5371385*Y - 0.4985314*Z
+    G = -0.9692660*X + 1.8760108*Y + 0.0415560*Z
+    B = 0.0556434*X - 0.2040259*Y + 1.0572252*Z
+    def gamma(c):
+        c = 12.92 * c if c <= 0.0031308 else 1.055 * (max(c, 0) ** (1/2.4)) - 0.055
+        return int(round(min(1.0, max(0.0, c)) * 255))
+    return gamma(R), gamma(G), gamma(B)
+
+def rgb_to_hex(r, g, b):
+    return "#{:02X}{:02X}{:02X}".format(int(r), int(g), int(b))
+
+def lab_to_hex(lab):
+    return rgb_to_hex(*lab_to_rgb(lab))
 
 # ---------- ITA and depth ----------
 def calculate_ita(lab):
@@ -86,20 +114,64 @@ def confidence(lab):
     return round(min(1.0, 0.5 + d / 10), 2)
 
 # ---------- one function for everyone ----------
-def analyse_hex(hex_code):
-    lab = hex_to_lab(hex_code)
+def analyse_lab(lab):
+    """Shared brain: LAB -> analysis dict. Used by analyse_hex and photo.py."""
+    lab = tuple(lab)
     ita = calculate_ita(lab)
     depth = depth_from_ita(ita)
     undertone = classify_undertone(lab)
+    season = map_season(undertone, depth)
     return {
         "lab": [round(x, 2) for x in lab],
         "ita": round(ita, 1),
         "depth": depth,
         "undertone": undertone,
-        "season": map_season(undertone, depth),
+        "season": season,
         "confidence": confidence(lab),
+        "skin_hex": lab_to_hex(lab),
+        "hue_angle": round(hue_angle(lab), 2),
+        "corrected": False,
+        "detected_undertone": undertone,
+        "detected_depth": depth,
+        "detected_season": season,
+        "summary": f"{season} palette - {undertone} undertone, {depth} depth.",
     }
 
+def analyse_hex(hex_code):
+    return analyse_lab(hex_to_lab(hex_code))
+
+
+# ----------sprint 2 - Manual tone correction  ----------
+def correct_analysis(base, undertone=None, depth=None, reset=False):
+    """Apply the user's undertone and/or depth override, recalculating the season.
+    Keeps what was detected so the UI can show both. reset=True restores the
+    originally detected values."""
+    if undertone is not None and undertone not in UNDERTONES:
+        raise ValueError(f"undertone must be one of {', '.join(UNDERTONES)}")
+    if depth is not None and depth not in DEPTHS:
+        raise ValueError(f"depth must be one of {', '.join(DEPTHS)}")
+
+    detected_u = base.get("detected_undertone", base["undertone"])
+    detected_d = base.get("detected_depth", base["depth"])
+    detected_s = base.get("detected_season", base["season"])
+
+    if reset:
+        new_u, new_d = detected_u, detected_d
+    else:
+        new_u = undertone or base["undertone"]
+        new_d = depth or base["depth"]
+
+    return {
+        **base,
+        "undertone": new_u,
+        "depth": new_d,
+        "season": map_season(new_u, new_d),
+        "corrected": new_u != detected_u or new_d != detected_d,
+        "detected_undertone": detected_u,
+        "detected_depth": detected_d,
+        "detected_season": detected_s,
+    }
 # ---------- Sprint 2: product matching ----------
 def delta_e(lab1, lab2):
+    """CIE76 ΔE: straight-line distance in LAB. DR2 close match = ΔE ≤ 3.0."""
     return math.sqrt(sum((x - y) ** 2 for x, y in zip(lab1, lab2)))
