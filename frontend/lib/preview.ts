@@ -2,9 +2,13 @@
 // image URL to show in <img>. Call URL.revokeObjectURL(url) when the image is replaced.
 import { API_URL, ApiError, getToken } from "@/lib/api";
 
-export type FrameStyle = "round" | "square" | "rectangle" | "cat-eye" | "aviator" | "oval" | "rimless";
+export type FrameStyle =
+  | "round" | "square" | "rectangle" | "cat-eye" | "aviator" | "oval" | "rimless"
+  | "wayfarer" | "browline" | "oversized";
 
-export const FRAME_STYLES: FrameStyle[] = ["round", "oval", "square", "rectangle", "cat-eye", "aviator", "rimless"];
+export const FRAME_STYLES: FrameStyle[] = [
+  "round", "oval", "square", "rectangle", "cat-eye", "aviator", "wayfarer", "browline", "oversized", "rimless",
+];
 export const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
 export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
