@@ -1,5 +1,10 @@
 """Static try-on (US17), glasses part: frames fitted to the face with MediaPipe landmarks.
 
+Most styles use a photo of real frames (assets/glasses/<style>.png, lenses cut out, plus the
+lens centres in glasses.json). The picture is turned to the eye line, scaled to the face width,
+centred on the nose bridge just below the eyes and recoloured to the chosen colour. A style
+without a picture falls back to the drawn frames below.
+
 Fitting (all from the 478 face landmarks, see face.py):
 - The bridge sits on the nose bridge point between the eyes.
 - Each lens runs from the bridge out to (almost) the edge of the face on that side, so the
@@ -11,7 +16,10 @@ Look: a soft shadow on the skin, a faint lens tint with a reflection, a rim with
 top edge and a darker inner edge (acetate) or thin wire with nose pads (metal), plus the
 bridge and the start of the temple arms.
 """
+import json
 import math
+from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 import cv2
@@ -20,7 +28,8 @@ import numpy as np
 from preview import face as F
 from preview.overlay import decode_image, encode_png, hex_to_bgr
 
-FrameStyle = Literal["round", "square", "rectangle", "cat-eye", "aviator", "oval", "rimless"]
+FrameStyle = Literal["round", "square", "rectangle", "cat-eye", "aviator", "oval", "rimless",
+                     "wayfarer", "browline", "oversized"]
 FRAME_STYLES: tuple[str, ...] = FrameStyle.__args__  # type: ignore[attr-defined]
 METAL = {"aviator", "rimless"}  # thin wire frames with nose pads
 
@@ -205,9 +214,76 @@ def draw_glasses(img: np.ndarray, pts: np.ndarray, style: str, hex_code: str) ->
     return out
 
 
+# ---------- frames from pictures ----------
+ASSETS = Path(__file__).parent / "assets" / "glasses"
+WIDTH = {"oversized": 1.06, "aviator": 1.02}  # frame width / face width (default 0.98)
+
+
+@lru_cache(maxsize=1)
+def _asset_info() -> dict:
+    try:
+        return json.loads((ASSETS / "glasses.json").read_text())
+    except OSError:
+        return {}
+
+
+@lru_cache(maxsize=16)
+def _asset(style: str):
+    img = cv2.imread(str(ASSETS / f"{style}.png"), cv2.IMREAD_UNCHANGED)
+    return None if img is None or img.shape[2] != 4 else img
+
+
+def has_picture(style: str) -> bool:
+    return style in _asset_info() and _asset(style) is not None
+
+
+def place_picture(img: np.ndarray, pts: np.ndarray, style: str, hex_code: str) -> np.ndarray:
+    """Put the frame picture on the face, in the chosen colour."""
+    asset, info = _asset(style), _asset_info()[style]
+    eye_l = pts[F.LEFT_EYE_RING].mean(axis=0)
+    eye_r = pts[F.RIGHT_EYE_RING].mean(axis=0)
+    u = eye_r - eye_l
+    u /= np.linalg.norm(u)
+    n = np.array([-u[1], u[0]])
+    face_w = abs(np.dot(pts[F.FACE_RIGHT] - pts[F.FACE_LEFT], u))
+    (lx, ly), (rx, ry) = info["lenses"]
+    lens_gap = rx - lx
+    scale = WIDTH.get(style, 0.98) * face_w / (asset.shape[1] - 12)
+    # the middle between the lenses goes on the nose bridge, a little below the eye line
+    bridge = pts[F.NOSE_BRIDGE]
+    eyes = (eye_l + eye_r) / 2
+    target = bridge + n * (np.dot(eyes - bridge, n) + 0.06 * lens_gap * scale)
+    src = np.array([(lx + rx) / 2, (ly + ry) / 2])
+    c, s = u[0] * scale, u[1] * scale
+    M = np.array([[c, -s, 0], [s, c, 0]], np.float64)
+    M[:, 2] = target - M[:, :2] @ src
+    h, w = img.shape[:2]
+    warped = cv2.warpAffine(asset, M, (w, h), flags=cv2.INTER_AREA if scale < 1 else cv2.INTER_LINEAR,
+                            borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
+    alpha = warped[:, :, 3].astype(np.float32) / 255
+
+    # recolour: the chosen colour where the frame is dark, keeping its highlights (black stays black)
+    light = cv2.cvtColor(warped[:, :, :3], cv2.COLOR_BGR2GRAY).astype(np.float32) / 255
+    k = (light * alpha)[:, :, None]
+    colour = np.array(hex_to_bgr(hex_code), np.float32)
+    frame = colour + (255 - colour) * k
+
+    out = img.astype(np.float32)
+    # soft shadow on the skin just below the frame
+    t = max(2.0, 0.012 * face_w)
+    shadow = cv2.warpAffine(alpha, np.float32([[1, 0, n[0] * t], [0, 1, n[1] * t]]), (w, h))
+    shadow = cv2.GaussianBlur(shadow, (0, 0), t) * 0.30
+    out *= 1 - shadow[:, :, None]
+    out = out * (1 - alpha[:, :, None]) + frame * alpha[:, :, None]
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
 def glasses_preview(photo: bytes, style: str, hex_code: str) -> bytes:
     """Whole pipeline: photo bytes in, PNG bytes out."""
     if style not in FRAME_STYLES:
         raise ValueError(f"Unknown frame style: {style}")
     img = decode_image(photo)
-    return encode_png(draw_glasses(img, F.face_points(img), style, hex_code))
+    pts = F.face_points(img)
+    if has_picture(style):
+        return encode_png(place_picture(img, pts, style, hex_code))
+    return encode_png(draw_glasses(img, pts, style, hex_code))

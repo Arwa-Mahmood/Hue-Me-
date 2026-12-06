@@ -27,7 +27,7 @@ export function readTryOnPick(params: URLSearchParams): TryOnPick | null {
 }
 
 // Frame names in the glasses recommendations (cv/glasses.py) -> the closest style the try-on
-// can draw (backend/preview/glasses.py). null when there is no sensible match.
+// can show (backend/preview/glasses.py). null when there is no match.
 const FRAME_MAP: Record<string, FrameStyle> = {
   round: "round",
   oval: "oval",
@@ -36,9 +36,9 @@ const FRAME_MAP: Record<string, FrameStyle> = {
   "cat-eye": "cat-eye",
   aviator: "aviator",
   rimless: "rimless",
-  wayfarer: "square",
-  oversized: "square",
-  browline: "rectangle",
+  wayfarer: "wayfarer",
+  oversized: "oversized",
+  browline: "browline",
 };
 
 export function frameStyleFor(name: string): FrameStyle | null {

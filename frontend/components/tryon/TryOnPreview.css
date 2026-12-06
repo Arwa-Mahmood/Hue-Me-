@@ -52,6 +52,7 @@
 
 .to-swatches { display: flex; flex-wrap: wrap; gap: 8px; }
 /* Recommendation groups inside one picker (Matched for you, From your colours, ...) */
+.to-photo-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
 .to-subgroup + .to-subgroup { margin-top: 12px; }
 .to-subhead { margin: 0 0 6px; font-size: 13.5px; color: var(--hm-muted); }
 .to-swatch {

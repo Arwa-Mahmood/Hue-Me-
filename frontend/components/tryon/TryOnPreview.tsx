@@ -12,7 +12,7 @@ import { SavedOutfit, TryOnKind, outfitMainPiece, outfitsApi, pieceName } from "
 import { colourApi, type AllRecommendations, type Glasses, type ShadeMatch } from "@/lib/colour";
 import { FRAME_STYLES, FrameStyle, MAX_PHOTO_BYTES, PHOTO_TYPES, previewApi } from "@/lib/preview";
 import { preferencesApi } from "@/lib/preferences";
-import { getSelfie, setSelfie } from "@/lib/selfie";
+import { getSelfie, loadSelfie, setSelfie } from "@/lib/selfie";
 import { frameStyleFor, readTryOnPick } from "@/lib/tryOnLink";
 import { WardrobeItem, wardrobeApi } from "@/lib/wardrobe";
 import "./TryOnPreview.css";
@@ -122,8 +122,9 @@ export default function TryOnPreview() {
   const pick = readTryOnPick(useSearchParams());
 
   const [tab, setTab] = useState<TryOnKind>(pick?.kind ?? "lipstick");
-  // Reuse the selfie from Analyse (or an earlier try-on in this tab) instead of asking again
+  // Reuse the selfie from Analyse (or an earlier try-on) kept on this device, instead of asking again
   const [photo, setPhoto] = useState<File | null>(getSelfie);
+  const photoRef = useRef<File | null>(photo); // so a late load never replaces a photo just chosen
   const [photoUrl, setPhotoUrl] = useState<string | null>(() => {
     const f = getSelfie();
     return f ? URL.createObjectURL(f) : null;
@@ -151,6 +152,23 @@ export default function TryOnPreview() {
   const [lipFavs, setLipFavs] = useState<Swatch[]>([]);
   const [frameFavs, setFrameFavs] = useState<Swatch[]>([]);
   const [loaded, setLoaded] = useState(false);
+
+  // Not loaded on this page yet? Read it from this device's storage
+  useEffect(() => {
+    loadSelfie().then((f) => {
+      if (!f || photoRef.current) return;
+      setPhoto(f);
+      setPhotoUrl(URL.createObjectURL(f));
+    });
+  }, []);
+
+  const forgetPhoto = () => {
+    photoRef.current = null;
+    setSelfie(null);
+    setPhoto(null);
+    setPhotoUrl(null);
+    setResultUrl(null);
+  };
 
   useEffect(() => {
     const quiet = <T,>(p: Promise<T>) => p.catch(() => null);
@@ -199,6 +217,7 @@ export default function TryOnPreview() {
     if (file.size > MAX_PHOTO_BYTES) return setError("That photo is over 8 MB. Choose a smaller one.");
     setError(null);
     setResultUrl(null);
+    photoRef.current = file;
     setPhoto(file);
     setSelfie(file);
     setPhotoUrl(URL.createObjectURL(file));
@@ -285,9 +304,14 @@ export default function TryOnPreview() {
           </p>
         </div>
         {photo && (
-          <button type="button" className="to-ghost" onClick={() => fileInput.current?.click()}>
-            Change photo
-          </button>
+          <div className="to-photo-actions">
+            <button type="button" className="to-ghost" onClick={() => fileInput.current?.click()}>
+              Change photo
+            </button>
+            <button type="button" className="to-ghost" onClick={forgetPhoto}>
+              Forget my photo
+            </button>
+          </div>
         )}
       </div>
 
@@ -429,7 +453,8 @@ export default function TryOnPreview() {
               </button>
               {error && <p className="to-error" role="alert">{error}</p>}
               <p className="to-muted to-small">
-                Your photo is only used to make the preview and is never saved. What you try is added to your{" "}
+                Your photo stays on this device until you log out or forget it, and is never saved on our server.
+                What you try is added to your{" "}
                 <Link href="/history">history</Link>.
               </p>
             </div>

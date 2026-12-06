@@ -4,7 +4,7 @@ Every endpoint takes multipart/form-data with the photo (JPG/PNG/WEBP, up to 8 M
 returns a PNG. Photos are processed in memory only and never stored.
 
     POST /preview/lipstick  photo, hex, intensity (0.1-1.0, default 0.7)
-    POST /preview/glasses   photo, style (round/square/rectangle/cat-eye/aviator/oval/rimless), hex
+    POST /preview/glasses   photo, style (round/square/rectangle/cat-eye/aviator/oval/rimless/wayfarer/browline/oversized), hex
     POST /preview/clothes   photo, hex  (recolours the clothes you're wearing)
 
 Each also takes an optional `label` (what the user picked, e.g. "Velvet Lip (Brick)"); after a

@@ -229,3 +229,33 @@ def glasses_recs(face_shape: FaceShape | None = None, user=Depends(get_current_u
                            "(or the photo was analysed before glasses were added), so pick your "
                            "face shape to see frame styles."}
     return {**glasses.recommend_glasses(shape, a["season"]), "needs_face_shape": False}
+
+
+# ---------- One past analysis (History) ----------
+@router.get("/history/{history_id}/results")
+def past_results(history_id: int, limit: int = Query(5, ge=1, le=20), user=Depends(get_current_user)):
+    """The colours and products for one past analysis: what to wear and avoid, makeup matches
+    and frame colours. Colours depend only on that analysis's shade and tone, so they are the
+    same as on the day; products are ranked from today's catalogue."""
+    entry = history_store.get_entry(user["user_id"], history_id)
+    if not entry:
+        raise HTTPException(404, "Analysis not found")
+    base = analyse_hex(entry["skin_hex"])
+    depth = entry["depth"] if entry["depth"] in ("light", "tan", "deep") else None
+    try:
+        a = correct_analysis(base, undertone=entry["undertone"], depth=depth)
+    except ValueError:
+        a = base
+    a["skin_hex"] = entry["skin_hex"]
+    a = _with_summary(a)
+    recs = build_all(a)
+    matches = matching.match_all(a, store.get_all_shades(), limit=limit)
+    return {
+        "season": a["season"],
+        "summary": a["summary"],
+        "wear": recs["palette"]["wear"],
+        "wear_note": recs["wear_note"],
+        "avoid": recs["avoid"],
+        "matches": matches,
+        "frame_colours": glasses.frame_colours(a["season"]),
+    }
