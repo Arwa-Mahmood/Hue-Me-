@@ -103,3 +103,18 @@ def match_products(category, analysis, shades, limit=10, threshold=CLOSE_MATCH):
         out["method"] = "palette"
     out["category"] = cat
     return out
+
+
+def match_all(analysis, shades, limit=10, threshold=CLOSE_MATCH):
+    """All four categories from ONE list of shades (one database query)."""
+    by_cat = {c: [] for c in CATEGORIES}
+    for s in shades:
+        cat = (s.get("category") or "").lower()
+        if cat in by_cat:
+            by_cat[cat].append(s)
+    out = {}
+    for cat in ("foundation", "concealer", "lipstick", "blush"):
+        out[cat] = match_products(cat, analysis, by_cat[cat], limit=limit, threshold=threshold)
+        if not by_cat[cat]:
+            out[cat]["message"] = f"No {cat} products in the catalogue yet."
+    return out

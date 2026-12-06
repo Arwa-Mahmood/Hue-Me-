@@ -12,8 +12,8 @@ from pydantic import BaseModel, field_validator
 
 from auth.deps import get_current_user
 from cv.color import analyse_hex, correct_analysis, hue_angle
-from cv import explain, matching, photo
-from cv.recommend import build_recommendations
+from cv import explain, glasses, matching, photo
+from cv.recommend import build_all, build_recommendations
 from profiles import store as profile_store
 from analysis import store
 from history import store as history_store
@@ -22,8 +22,10 @@ router = APIRouter(tags=["analysis"])
 
 Undertone = Literal["warm", "cool", "neutral", "olive"]
 Depth = Literal["light", "tan", "deep"]
-Weather = Literal["winter", "summer", "mild"]
+Weather = Literal["spring", "summer", "autumn", "winter"]
+TimeOfDay = Literal["day", "night"]
 Category = Literal["foundation", "concealer", "lipstick", "blush"]
+FaceShape = Literal["oval", "round", "square", "heart", "oblong", "diamond"]
 HEX = re.compile(r"^#?([0-9a-fA-F]{6})$")
 
 PHOTO_STATUS = {"model_missing": 503, "too_large": 413, "invalid_image": 400}
@@ -82,6 +84,7 @@ def analyse_selfie(file: UploadFile = File(...), save: bool = True,
         del data
     if save:
         _save_to_profile(user, a, "photo")
+        store.set_face_shape(user["user_id"], a["face_shape"])
     return _with_summary(a)
 
 
@@ -140,7 +143,9 @@ def correct_tone(body: CorrectIn, user=Depends(get_current_user)):
 
 @router.get("/analysis/me")
 def my_analysis(user=Depends(get_current_user)):
-    return _current_analysis(user)
+    a = _current_analysis(user)
+    a["face_shape"] = store.get_face_shape(user["user_id"])
+    return a
 
 
 # ---------- 4 + 5. Time/season recommendations with 'Why this?' ----------
@@ -148,15 +153,43 @@ def my_analysis(user=Depends(get_current_user)):
 def recommendations(
     hour: int | None = Query(None, ge=0, le=23, description="User's local hour (browser)"),
     month: int | None = Query(None, ge=1, le=12, description="User's local month (browser)"),
-    weather: Weather | None = Query(None, description="Override: winter / summer / mild"),
+    time: TimeOfDay | None = Query(None, description="Choose: day / night"),
+    weather: Weather | None = Query(None, description="Choose: spring / summer / autumn / winter"),
     hemisphere: Literal["north", "south"] = "north",
     user=Depends(get_current_user),
 ):
+    """One view: right now (hour + month from the browser) or a chosen time + season."""
     a = _current_analysis(user)
-    return build_recommendations(a, hour=hour, month=month, weather=weather, hemisphere=hemisphere)
+    return build_recommendations(a, hour=hour, month=month, weather=weather, time=time,
+                                 hemisphere=hemisphere)
+
+
+@router.get("/recommendations/all")
+def all_recommendations(
+    hour: int | None = Query(None, ge=0, le=23),
+    month: int | None = Query(None, ge=1, le=12),
+    hemisphere: Literal["north", "south"] = "north",
+    user=Depends(get_current_user),
+):
+    """General palette + right now + all 8 day/night x season views in one response,
+    so the page can switch between them without waiting."""
+    return build_all(_current_analysis(user), hour=hour, month=month, hemisphere=hemisphere)
 
 
 # ---------- 3. Product ΔE matching (US11, US12, US13) ----------
+@router.get("/match")
+def match_everything(limit: int = Query(10, ge=1, le=50),
+                     threshold: float = Query(matching.CLOSE_MATCH, gt=0, le=20),
+                     user=Depends(get_current_user)):
+    """Foundation, concealer, lipstick and blush together (one shade query), so every tab
+    on the makeup page is ready at once."""
+    a = _current_analysis(user)
+    out = matching.match_all(a, store.get_all_shades(), limit=limit, threshold=threshold)
+    for r in out.values():
+        r["season"], r["skin_hex"] = a["season"], a["skin_hex"]
+    return out
+
+
 @router.get("/match/{category}")
 def match(category: Category,
           limit: int = Query(10, ge=1, le=50),
@@ -169,3 +202,30 @@ def match(category: Category,
     if not shades:
         out["message"] = f"No {category} products in the catalogue yet."
     return out
+
+
+# ---------- Glasses (FR11) ----------
+class FaceShapeIn(BaseModel):
+    face_shape: FaceShape
+
+
+@router.post("/analysis/face-shape")
+def pick_face_shape(body: FaceShapeIn, user=Depends(get_current_user)):
+    """User picks their face shape by hand (hex users, or the detected one looks wrong)."""
+    a = _current_analysis(user)
+    store.set_face_shape(user["user_id"], body.face_shape)
+    return {**glasses.recommend_glasses(body.face_shape, a["season"]), "needs_face_shape": False}
+
+
+@router.get("/glasses")
+def glasses_recs(face_shape: FaceShape | None = None, user=Depends(get_current_user)):
+    """Frames for the saved face shape (or ?face_shape= to preview another one)."""
+    a = _current_analysis(user)
+    shape = face_shape or store.get_face_shape(user["user_id"])
+    if not shape:
+        return {"face_shape": None, "needs_face_shape": True, "options": list(glasses.FACE_SHAPES),
+                "colours": glasses.frame_colours(a["season"]),
+                "message": "We find your face shape from a selfie. You entered a shade instead "
+                           "(or the photo was analysed before glasses were added), so pick your "
+                           "face shape to see frame styles."}
+    return {**glasses.recommend_glasses(shape, a["season"]), "needs_face_shape": False}

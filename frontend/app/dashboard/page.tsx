@@ -11,7 +11,8 @@ import { analysisApi } from "@/lib/recommendations";
 import "./dashboard.css";
 
 const EXPLORE = [
-  { href: "/colours", title: "My colours", text: "What to wear and avoid, for day, evening or night, in any weather." },
+  { href: "/colour/results", title: "My colours", text: "What to wear and avoid, for day or night, in any season." },
+  { href: "/colour/makeup", title: "Makeup", text: "Makeup shades from our catalogue, ranked for you." },
   { href: "/outfits", title: "Outfit Builder", text: "Put an outfit together and see which pieces suit you." },
   { href: "/wardrobe", title: "Wardrobe", text: "Browse clothes and build your own wardrobe." },
   { href: "/preview", title: "Try on", text: "Try lipstick, glasses or a clothing colour on your photo." },

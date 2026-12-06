@@ -1,4 +1,4 @@
-"""Photo-based skin analysis (FR6, US6, UC6).
+"""Photo-based skin analysis (FR6, US6, UC6) + face shape for glasses (FR11).
 
 selfie bytes -> decode in memory -> MediaPipe FaceLandmarker (478 landmarks)
 -> sample forehead + both cheeks -> drop non-skin pixels (hair, shadow,
@@ -21,8 +21,10 @@ import numpy as np
 
 try:
     from cv.color import analyse_hex, rgb_to_hex
+    from cv.glasses import face_shape_from_landmarks
 except ImportError:
     from color import analyse_hex, rgb_to_hex
+    from glasses import face_shape_from_landmarks
 
 MODEL_URL = ("https://storage.googleapis.com/mediapipe-models/face_landmarker/"
              "face_landmarker/float16/1/face_landmarker.task")
@@ -155,6 +157,7 @@ def analyse_from_landmarks(rgb, landmarks):
         "skin_hex": skin_hex,
         "regions_used": regions,
         "pixels_used": int(len(skin)),
+        **face_shape_from_landmarks(landmarks),   # for glasses (FR11)
     }
 
 

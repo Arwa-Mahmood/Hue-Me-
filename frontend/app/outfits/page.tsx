@@ -86,8 +86,8 @@ export default function OutfitsPage() {
 }
 
 function OutfitBuilder({ profile }: { profile: Profile }) {
-  // Clothes are matched against the core palette: a mild day has no deeper/lighter shift
-  const recs = useRecommendations("day", "mild");
+  // Clothes are matched against the core palette (base_hex), before any time/season shift
+  const recs = useRecommendations();
   const [pieces, setPieces] = useState<Record<Source, Piece[]> | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [source, setSource] = useState<Source>("wardrobe");
@@ -110,7 +110,10 @@ function OutfitBuilder({ profile }: { profile: Profile }) {
   }
   if (!pieces || !recs.data) return <p className="app-card app-pad app-muted" role="status">Loading clothes…</p>;
 
-  const palette: Palette = recs.data;
+  const palette: Palette = {
+    wear: recs.data.wear.map((c) => ({ ...c, hex: c.base_hex })),
+    avoid: recs.data.avoid,
+  };
   const season = recs.data.season;
   const shown = pieces[source];
 
