@@ -31,7 +31,7 @@ class Piece(BaseModel):
 
 
 class OutfitIn(BaseModel):
-    pieces: list[Piece] = Field(min_length=1, max_length=5)
+    pieces: list[Piece] = Field(min_length=1, max_length=8)
 
 
 class Outfit(BaseModel):

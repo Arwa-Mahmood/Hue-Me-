@@ -7,6 +7,8 @@ import { tryOnHref } from "@/lib/tryOnLink";
 import { CatalogueProduct, WardrobeItem, wardrobeApi } from "@/lib/wardrobe";
 import AppShell from "@/components/AppShell";
 import "../dashboard/dashboard.css";
+import { garmentOf } from "@/lib/garments";
+import Garment from "../outfits/Garment";
 import "./wardrobe.css";
 
 type Load = "loading" | "ready" | "offline";
@@ -156,7 +158,12 @@ export default function WardrobePage() {
                 <ul className="wd-mine">
                   {items.map((i) => (
                     <li key={i.item_id} className="wd-mine-item">
-                      <span className="wd-swatch" style={{ backgroundColor: i.colour_hex }} aria-hidden="true" />
+                      <span className="wd-thumb" aria-hidden="true">
+                        {(() => {
+                          const g = garmentOf(`${i.name} ${i.colour_name ?? ""}`, i.category);
+                          return <Garment kind={g.kind} hex={i.colour_hex} denim={g.denim} stripes={g.stripes} />;
+                        })()}
+                      </span>
                       <div className="wd-mine-text">
                         <strong>{i.name}</strong>
                         <span className="app-muted app-small">
@@ -279,7 +286,7 @@ export default function WardrobePage() {
                     className="wd-input"
                     value={own.name}
                     maxLength={120}
-                    placeholder="e.g. Linen shirt"
+                    placeholder="e.g. Denim jacket, White sneakers, Gold hoops"
                     onChange={(e) => setOwn({ ...own, name: e.target.value })}
                     required
                   />
