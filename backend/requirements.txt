@@ -1,6 +1,8 @@
 # Backend dependencies (auth, profile, admin). Same versions as before, without the
 # unrelated packages (TensorFlow, Jupyter, pywin32...) that break installs on Railway.
 fastapi==0.162.5
+# 1.46.0 breaks FastAPI 0.162.5 on every request (get_logger TypeError)
+opentelemetry-api==1.45.3
 uvicorn==0.54.0
 pydantic==2.14.3
 email-validator==2.3.0
