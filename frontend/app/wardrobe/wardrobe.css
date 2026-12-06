@@ -1,0 +1,83 @@
+/* Wardrobe page extras. Base layout and cards come from components/AppShell.css (app- classes);
+   everything here uses a wd- prefix and the --hm-* tokens from app/theme.css,
+   so night mode and high contrast keep working. */
+
+.wd-ok { color: var(--hm-ink); }
+
+.wd-tryon {
+  flex-shrink: 0; padding: 10px 18px; border-radius: 999px; font-size: 15px; text-decoration: none;
+  color: var(--hm-ink); border: 1px solid var(--hm-line-strong); background: var(--hm-surface-soft);
+}
+.wd-tryon:hover { background: var(--hm-hover); }
+
+.wd-swatch {
+  width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px;
+  border: 1.5px solid var(--hm-swatch-edge);
+}
+
+/* My wardrobe list */
+.wd-mine { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.wd-mine-item {
+  display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px;
+  background: var(--hm-tint); border: 1px solid var(--hm-line);
+}
+.wd-mine-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.wd-mine-text strong { font-weight: 500; overflow-wrap: anywhere; }
+.wd-mine-text .app-muted { margin: 0; }
+.wd-remove {
+  flex-shrink: 0; padding: 6px 12px; border-radius: 999px; font-size: 14px;
+  border: 1px solid var(--hm-line-strong); background: var(--hm-surface-soft);
+}
+.wd-remove:hover { background: var(--hm-hover); }
+a.wd-remove { color: var(--hm-ink); text-decoration: none; }
+
+/* Category filter */
+.wd-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.wd-filter {
+  padding: 7px 14px; border-radius: 999px; font-size: 15px;
+  border: 1px solid var(--hm-field-line); background: var(--hm-chip);
+}
+.wd-filter:hover { background: var(--hm-hover); }
+.wd-filter[aria-pressed="true"] { background: var(--hm-pill); border-color: var(--hm-line-strong); font-weight: 500; }
+
+/* Catalogue grid */
+.wd-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px;
+  margin: 0; padding: 0; list-style: none;
+}
+.wd-product {
+  display: flex; flex-direction: column; padding: 14px; border-radius: 20px;
+  background: var(--hm-tint); border: 1px solid var(--hm-line);
+}
+.wd-preview { height: 110px; border-radius: 14px; border: 1px solid var(--hm-swatch-edge); margin-bottom: 12px; }
+.wd-brand { margin: 0 0 4px; }
+.wd-colours { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.wd-colour {
+  width: 26px; height: 26px; padding: 0; border-radius: 50%;
+  border: 2px solid var(--hm-swatch-edge);
+}
+.wd-colour[aria-checked="true"] { outline: 2px solid var(--hm-ink); outline-offset: 2px; }
+.wd-colour-name { margin: 8px 0 0; color: var(--hm-muted); }
+.wd-actions { display: flex; align-items: center; gap: 12px; margin-top: auto; padding-top: 14px; }
+.wd-buy { margin-top: 0; }
+
+.wd-add {
+  padding: 9px 16px; border: 0; border-radius: 12px; font-size: 15px; font-weight: 500;
+  background: var(--hm-pink); color: var(--hm-on-pink); box-shadow: 0 6px 14px var(--hm-pink-shadow);
+}
+.wd-add:hover:not(:disabled) { background: var(--hm-pink-hover); }
+.wd-add:disabled { opacity: 0.55; cursor: default; box-shadow: none; }
+
+/* Own piece form */
+.wd-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; align-items: end; }
+.wd-field { display: flex; flex-direction: column; gap: 6px; font-size: 14.5px; color: var(--hm-muted); }
+.wd-input {
+  padding: 10px 12px; border-radius: 12px; font: inherit; font-size: 16px; color: var(--hm-ink);
+  border: 1px solid var(--hm-field-line); background: var(--hm-surface-soft);
+}
+.wd-color-input { height: 46px; padding: 4px; cursor: pointer; }
+.wd-submit { justify-self: start; padding: 12px 22px; }
+
+@media (max-width: 700px) {
+  .wd-mine, .wd-form { grid-template-columns: 1fr; }
+}

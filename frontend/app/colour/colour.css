@@ -1,0 +1,145 @@
+/* Colour pages (Analyse, My colours, Makeup). Builds on app/dashboard/dashboard.css (db- classes);
+   new pieces use a cl- prefix. Colours only from the --hm-* tokens in app/theme.css, so night mode
+   and high contrast work here too. Swatch colours are user data and never change. */
+
+/* Tabs and option pills */
+.cl-segment {
+  display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px;
+  border-radius: 999px; background: var(--hm-field); border: 1px solid var(--hm-field-line);
+}
+.cl-segment button {
+  padding: 9px 18px; border: 0; border-radius: 999px; background: none;
+  font-size: 15px; text-transform: capitalize; color: var(--hm-soft-ink);
+}
+.cl-segment button:hover { background: var(--hm-hover); }
+.cl-segment button.active { background: var(--hm-selected-strong); color: var(--hm-ink); font-weight: 600; }
+
+.cl-stack { display: flex; flex-direction: column; gap: 14px; }
+.cl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+.cl-field-label { margin: 0; font-size: 14px; color: var(--hm-muted); min-width: 92px; }
+
+/* Buttons */
+.cl-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 13px 26px; border: 0; border-radius: 14px;
+  background: var(--hm-pink); color: var(--hm-on-pink); font-size: 17px; font-weight: 500;
+  box-shadow: 0 8px 18px var(--hm-pink-shadow); text-decoration: none;
+}
+.cl-button:hover { background: var(--hm-pink-hover); }
+.cl-button:disabled { opacity: 0.55; cursor: not-allowed; }
+.cl-button-ghost {
+  padding: 10px 18px; border-radius: 999px; border: 1px solid var(--hm-line-strong);
+  background: var(--hm-surface-soft); font-size: 15px; color: var(--hm-ink); text-decoration: none;
+}
+.cl-button-ghost:hover { background: var(--hm-hover); }
+
+/* Messages */
+.cl-note {
+  margin: 0; padding: 12px 16px; border-radius: 14px; font-size: 15px;
+  background: var(--hm-ok-bg); border: 1px solid var(--hm-ok-line);
+}
+.cl-error {
+  margin: 0; padding: 12px 16px; border-radius: 14px; font-size: 15px;
+  color: var(--hm-error); background: var(--hm-error-bg); border: 1px solid var(--hm-error-line);
+}
+.cl-success {
+  margin: 0; padding: 12px 16px; border-radius: 14px; font-size: 15px;
+  color: var(--hm-success); background: var(--hm-success-bg); border: 1px solid var(--hm-success-line);
+}
+.cl-badge {
+  display: inline-block; margin-left: 10px; padding: 3px 10px; border-radius: 999px; vertical-align: middle;
+  font-family: var(--font-inter), system-ui, sans-serif; font-size: 13px; background: var(--hm-pill);
+}
+
+/* Photo upload */
+.cl-drop {
+  display: grid; place-items: center; min-height: 260px; padding: 18px; border-radius: 20px;
+  border: 2px dashed var(--hm-line-dashed); background: var(--hm-tint); text-align: center; cursor: pointer;
+}
+.cl-drop:hover { background: var(--hm-hover); }
+.cl-drop img { max-width: 100%; max-height: 340px; border-radius: 14px; object-fit: contain; }
+.cl-file { position: absolute; width: 1px; height: 1px; opacity: 0; }
+
+/* Skin swatch grid (same shades as the ME page) */
+.cl-skins { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 10px; margin: 0; padding: 0; list-style: none; }
+.cl-skin { display: flex; flex-direction: column; align-items: center; gap: 6px; border: 0; background: none; padding: 4px; border-radius: 14px; }
+.cl-skin span:first-child {
+  width: 54px; height: 54px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--hm-swatch-inset);
+}
+.cl-skin[aria-checked="true"] span:first-child { box-shadow: 0 0 0 3px var(--hm-raised), 0 0 0 5.5px var(--hm-ink); }
+.cl-skin span:last-child { font-size: 13.5px; text-align: center; }
+.cl-input {
+  height: 46px; padding: 0 14px; border-radius: 12px; font-size: 16px; color: var(--hm-ink);
+  background: var(--hm-field); border: 1px solid var(--hm-field-line); max-width: 180px;
+}
+.cl-input:focus { outline: none; background: var(--hm-field-focus); border-color: var(--hm-focus); }
+
+/* Colour swatches with names and "Why?" */
+.cl-swatches {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 18px 12px; margin: 0; padding: 0; list-style: none;
+}
+.cl-swatch { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px; }
+.cl-swatch-circle {
+  position: relative; width: 64px; height: 64px; margin-bottom: 6px; border-radius: 50%;
+  border: 1.5px solid var(--hm-swatch-edge);
+}
+.cl-swatch-before {
+  position: absolute; right: -4px; bottom: -4px; width: 22px; height: 22px; border-radius: 50%;
+  border: 2px solid var(--hm-raised);
+}
+.cl-swatch-name { font-size: 15px; font-weight: 500; }
+.cl-swatch-hex { font-size: 13px; color: var(--hm-muted); font-variant-numeric: tabular-nums; }
+.cl-why { margin-top: 4px; font-size: 13.5px; }
+.cl-try {
+  display: inline-block; margin-top: 6px; padding: 3px 12px; border-radius: 999px; font-size: 13.5px;
+  border: 1px solid var(--hm-line-strong); color: var(--hm-ink); text-decoration: none; background: var(--hm-surface-soft);
+}
+.cl-try:hover { background: var(--hm-hover); }
+.cl-product-actions { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+.cl-why summary { cursor: pointer; color: var(--hm-link); list-style: none; }
+.cl-why summary::-webkit-details-marker { display: none; }
+.cl-why summary::before { content: "ⓘ "; }
+.cl-why p { margin: 6px 0 0; color: var(--hm-soft-ink); text-align: left; line-height: 1.4; }
+
+.cl-top-badge {
+  margin-bottom: 4px; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+  letter-spacing: 0.04em; background: var(--hm-pill); color: var(--hm-ink);
+}
+.cl-has-top .cl-swatch:not(.cl-top) { padding-top: 22px; }   /* keep rows lined up with badged swatches */
+.cl-notes { margin: 0; padding: 14px 18px; border-radius: 16px; background: var(--hm-tint); border: 1px solid var(--hm-line); }
+.cl-notes p { margin: 0; font-size: 15px; color: var(--hm-soft-ink); }
+.cl-notes p + p { margin-top: 8px; }
+.cl-notes ul { margin: 0; padding-left: 18px; font-size: 15px; color: var(--hm-soft-ink); }
+.cl-notes li + li { margin-top: 6px; }
+.cl-clock { margin: 0; font-size: 14.5px; color: var(--hm-muted); }
+.cl-clock strong { color: var(--hm-ink); }
+
+/* Reasons list (frames) */
+.cl-list { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.cl-list li {
+  padding: 12px 16px; border-radius: 14px; background: var(--hm-tint); border: 1px solid var(--hm-line);
+}
+.cl-list strong { display: block; margin-bottom: 2px; }
+.cl-list p { margin: 0; font-size: 14.5px; color: var(--hm-soft-ink); }
+.cl-list-avoid li { border-style: dashed; }
+
+/* Product matches */
+.cl-products { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.cl-product {
+  display: grid; grid-template-columns: 34px 56px 1fr auto; align-items: center; gap: 14px;
+  padding: 14px 16px; border-radius: 18px; background: var(--hm-tint); border: 1px solid var(--hm-line);
+}
+.cl-rank { font-family: var(--font-young-serif), Georgia, serif; font-size: 22px; color: var(--hm-muted); text-align: center; }
+.cl-product-dot { width: 56px; height: 56px; border-radius: 50%; border: 1.5px solid var(--hm-swatch-edge); }
+.cl-product h3 { margin: 0; font-size: 17px; font-weight: 600; }
+.cl-product p { margin: 2px 0 0; font-size: 14px; color: var(--hm-soft-ink); }
+.cl-meter { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 13.5px; color: var(--hm-muted); }
+.cl-meter .db-bar { flex: 1; max-width: 200px; height: 8px; }
+
+@media (max-width: 600px) {
+  .cl-product { grid-template-columns: 44px 1fr; }
+  .cl-rank { display: none; }
+  .cl-product > :last-child { grid-column: 1 / -1; justify-self: start; }
+  .cl-swatches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

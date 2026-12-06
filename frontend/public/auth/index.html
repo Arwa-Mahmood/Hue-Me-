@@ -199,10 +199,12 @@
     </div>
   </section>
 
+ 
   <section id="signup">
     <h2>Sign up</h2>
     <form onsubmit="event.preventDefault(); signup()">
       <input id="s-email" type="email" placeholder="Email" autocomplete="email" inputmode="email" required>
+      <input id="s-phone" type="tel" inputmode="numeric" maxlength="11" pattern="[0-9]{11}" title="Enter exactly 11 digits, e.g. 03001234567" placeholder="Phone number (03001234567)" autocomplete="tel" required>
       <div class="pw">
         <input id="s-pass" type="password" placeholder="Password (8+ characters)" autocomplete="new-password" minlength="8" required>
         <button type="button" class="eye" aria-label="Show password" aria-pressed="false"></button>
@@ -213,6 +215,7 @@
       <button type="button" class="link" onclick="show('login')">Back to log in</button>
     </div>
   </section>
+
 
   <section id="verify">
     <h2>Enter the code we emailed you</h2>
@@ -321,11 +324,22 @@ async function call(path, body, token) {
   }
 }
 
+//By Eshaal
+document.getElementById("s-phone").addEventListener("input", e => {
+  e.target.value = e.target.value.replace(/\D/g, "").slice(0, 11);
+});
+
 async function signup() {
   pendingEmail = $("s-email").value.trim();
-  const d = await call("/auth/signup", { email: pendingEmail, password: $("s-pass").value });
+  const d = await call("/auth/signup", {
+    email: pendingEmail,
+    phone_number: $("s-phone").value.trim(),
+    password: $("s-pass").value,
+  });
   if (d) { show("verify"); say("Code sent. Check your inbox and Spam. If you get more than one email, use the newest code.", true); }
 }
+//------------------
+
 async function verifySignup() {
   const d = await call("/auth/verify-signup", { email: pendingEmail, otp: $("v-otp").value.trim() });
   if (d) enter(d.access_token);

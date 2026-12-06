@@ -7,6 +7,7 @@ import { colornames as colorNameList } from "color-name-list";
 import { API_URL, ApiError, auth, clearSession, getToken } from "@/lib/api";
 import SpectrumPicker from "@/components/SpectrumPicker";
 import AccessibilityPanel from "@/components/accessibility/AccessibilityPanel";
+import PreferencesForm from "@/components/PreferencesForm";
 
 type Undertone = "warm" | "cool" | "neutral" | "olive";
 
@@ -574,6 +575,9 @@ export default function MePage() {
               </form>
             )}
           </section>
+
+          {/* Makeup and glasses preferences (Ayesha) */}
+          <PreferencesForm />
 
           {/* Settings & logout */}
           <section className="me-card me-settings">
