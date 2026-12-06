@@ -2,9 +2,9 @@
 import { useEffect, useRef, useState } from "react";
 import { API_URL, ApiError, auth, clearSession, getToken } from "@/lib/api";
 import SpectrumPicker from "@/components/SpectrumPicker";
+import AdminProducts, { CATEGORIES } from "./AdminProducts";
 import AdminUsers from "./AdminUsers";
 
-const CATEGORIES = ["Foundation", "Concealer", "Lipstick", "Blush"];
 const HEX = /^#[0-9A-Fa-f]{6}$/;
 
 export default function AdminPage() {
@@ -38,6 +38,7 @@ export default function AdminPage() {
 
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [added, setAdded] = useState(0); // products added on this visit: reloads the catalogue
 
   // Settings menu (top right)
   const [menuOpen, setMenuOpen] = useState(false);
@@ -97,6 +98,7 @@ export default function AdminPage() {
 
       if (response.ok) {
         setMessage("✅ Product added to Railway database!");
+        setAdded((n) => n + 1);
       } else {
         setMessage(
           response.status === 401 || response.status === 403
@@ -171,7 +173,8 @@ export default function AdminPage() {
         <AdminUsers />
       </main>
       ) : (
-      <main className="ad-layout">
+      <main>
+      <div className="ad-layout">
         {/* Form */}
         <section className="ad-glass ad-form-card">
           <h1 className="ad-title">Add Product</h1>
@@ -264,6 +267,11 @@ export default function AdminPage() {
             </div>
           </div>
         </aside>
+      </div>
+      {/* Its own block, so the sticky preview stops above it instead of sliding underneath */}
+      <div className="ad-layout ad-layout-single">
+        <AdminProducts version={added} />
+      </div>
       </main>
       )}
     </div>
@@ -347,6 +355,30 @@ const AD_STYLES = `
   }
 
   .ad-layout.ad-layout-single { grid-template-columns: minmax(0, 1fr); max-width: 960px; }
+
+  /* Catalogue: every product, with edit and delete */
+  .ad-list-card { min-width: 0; padding: 32px 34px 30px; }
+  .ad-list-card > .ad-note, .ad-search { margin-top: 20px; }
+  .ad-products { list-style: none; margin: 12px 0 0; padding: 0; }
+  .ad-products > li + li { border-top: 1px solid var(--hm-field-line); }
+  .ad-product { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; }
+  .ad-product-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+  .ad-product-text strong { font-weight: 600; }
+  .ad-product-meta { font-size: 14px; color: var(--hm-muted); }
+  .ad-dots { display: flex; flex-wrap: wrap; gap: 5px; }
+  .ad-dots span { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--hm-swatch-inset); }
+  .ad-product-actions, .ad-edit-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .ad-small-btn {
+    height: 36px; padding: 0 14px; border-radius: 999px;
+    background: transparent; border: 1px solid var(--hm-field-line);
+  }
+  .ad-small-btn:hover:not(:disabled) { background: var(--hm-hover); }
+  .ad-small-btn:disabled { opacity: .5; cursor: not-allowed; }
+  .ad-edit { display: flex; flex-direction: column; gap: 16px; padding: 20px 0; }
+  .ad-edit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .ad-edit-wide { grid-column: 1 / -1; }
+  .ad-shade { display: grid; grid-template-columns: auto minmax(0, 1fr) 112px 150px auto; gap: 10px; align-items: center; }
+  .ad-submit.ad-edit-save { height: 44px; margin: 0; padding: 0 28px; font-size: 16px; }
 
   /* Users list */
   .ad-users-card { padding: 32px 34px 30px; }
@@ -472,7 +504,13 @@ const AD_STYLES = `
     .ad-badge { font-size: 13px; padding: 4px 10px; }
     .ad-layout { padding: 20px 16px 0; gap: 20px; }
     .ad-glass { border-radius: 22px; }
-    .ad-form-card, .ad-users-card { padding: 24px 18px 22px; }
+    .ad-form-card, .ad-users-card, .ad-list-card { padding: 24px 18px 22px; }
+    .ad-product { flex-direction: column; align-items: stretch; gap: 10px; }
+    .ad-edit-grid { grid-template-columns: minmax(0, 1fr); }
+    .ad-shade { grid-template-columns: auto minmax(0, 1fr) auto; padding-bottom: 12px; }
+    .ad-shade-hex { grid-column: 1 / 3; }
+    .ad-shade-tone { grid-column: 1 / 3; }
+    .ad-shade-name { grid-column: 2 / -1; }
     .ad-tabs { padding: 16px 16px 0; }
     .ad-title { font-size: 30px; }
     .ad-form { margin-top: 22px; gap: 16px; }

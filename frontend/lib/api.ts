@@ -108,4 +108,7 @@ export const auth = {
     api<{ message: string }>("/auth/reset-password", { body: { email, otp, new_password } }),
 
   me: () => api<Me>("/auth/me", { auth: true }),
+
+  deleteAccount: (password: string) =>
+    api<{ message: string }>("/auth/me", { method: "DELETE", body: { password }, auth: true }),
 };
