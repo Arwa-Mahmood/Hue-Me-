@@ -10,6 +10,7 @@ import {
   AllRecommendations, Analysis, DEPTHS, Depth, FACE_SHAPES, FaceShape, Glasses, TIMES, TimeOfDay,
   UNDERTONES, Undertone, WEATHERS, Weather, WearView, colourApi,
 } from "@/lib/colour";
+import { frameStyleFor, tryOnHref } from "@/lib/tryOnLink";
 import ColourShell, { Segment, SwatchCard, errorText, handleAuthError } from "../ColourShell";
 
 type View = "palette" | "now" | "pick";
@@ -219,7 +220,8 @@ export default function ResultsPage() {
               <>
                 <ul className={`cl-swatches${sorted ? " cl-has-top" : ""}`}>
                   {shown.wear.map((c) => (
-                    <SwatchCard key={c.name} name={c.name} hex={c.hex} before={c.base_hex} topPick={c.top_pick} />
+                    <SwatchCard key={c.name} name={c.name} hex={c.hex} before={c.base_hex} topPick={c.top_pick}
+                      tryHref={tryOnHref({ kind: "clothes", hex: c.hex, name: c.name })} />
                   ))}
                 </ul>
 
@@ -229,7 +231,8 @@ export default function ResultsPage() {
                       {shown.accents[0].kind === "jewel" ? "Jewel tones" : "Seasonal extras"}
                     </p>
                     <ul className="cl-swatches">
-                      {shown.accents.map((c) => <SwatchCard key={c.name} name={c.name} hex={c.hex} />)}
+                      {shown.accents.map((c) => <SwatchCard key={c.name} name={c.name} hex={c.hex}
+                        tryHref={tryOnHref({ kind: "clothes", hex: c.hex, name: c.name })} />)}
                     </ul>
                   </>
                 )}
@@ -280,7 +283,15 @@ export default function ResultsPage() {
                     <p className="app-label">Frames to try</p>
                     <ul className="cl-list">
                       {glasses.frames.map((f) => (
-                        <li key={f.shape}><strong>{f.shape}</strong><p>{f.reason.replace(glasses.summary, "").trim()}</p></li>
+                        <li key={f.shape}>
+                          <strong>{f.shape}</strong><p>{f.reason.replace(glasses.summary, "").trim()}</p>
+                          {frameStyleFor(f.shape) && glasses.colours[0] && (
+                            <Link className="cl-try" href={tryOnHref({
+                              kind: "glasses", hex: glasses.colours[0].hex, name: glasses.colours[0].name,
+                              style: frameStyleFor(f.shape) ?? undefined,
+                            })}>Try on</Link>
+                          )}
+                        </li>
                       ))}
                     </ul>
                   </div>
@@ -299,7 +310,12 @@ export default function ResultsPage() {
               <>
                 <p className="app-label" style={{ margin: "6px 0 0" }}>Frame colours for {analysis.season}</p>
                 <ul className="cl-swatches">
-                  {glasses.colours.map((c) => <SwatchCard key={c.name} name={c.name} hex={c.hex} />)}
+                  {glasses.colours.map((c) => <SwatchCard key={c.name} name={c.name} hex={c.hex}
+                    tryHref={tryOnHref({
+                      kind: "glasses", hex: c.hex, name: c.name,
+                      style: !glasses.needs_face_shape
+                        ? glasses.frames.map((f) => frameStyleFor(f.shape)).find(Boolean) ?? undefined : undefined,
+                    })} />)}
                 </ul>
               </>
             )}
@@ -307,6 +323,7 @@ export default function ResultsPage() {
 
           <div className="cl-row">
             <Link href="/colour/makeup" className="cl-button">See makeup matches</Link>
+            <Link href="/preview" className="cl-button">Try it on</Link>
             <Link href="/colour/analyse" className="cl-button-ghost">Start a new analysis</Link>
           </div>
         </>

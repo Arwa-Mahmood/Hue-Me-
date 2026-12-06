@@ -3,6 +3,7 @@
 // Shared frame for the colour pages (Analyse, My colours, Makeup): the app's top bar, a title
 // card and the login check.
 import { useEffect, useSyncExternalStore } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import AppShell from "@/components/AppShell";
 import { ApiError, clearSession, getToken } from "@/lib/api";
@@ -84,12 +85,13 @@ export function Segment<T extends string>({ label, options, value, onChange, lab
 }
 
 // A colour with its name, hex and an optional "Why?" reason (text label next to every swatch)
-export function SwatchCard({ name, hex, reason, before, topPick }: {
+export function SwatchCard({ name, hex, reason, before, topPick, tryHref }: {
   name: string;
   hex: string;
   reason?: string; // shown as a "Why?" toggle; leave out when the section has one shared note
   before?: string; // original colour, shown small when the time/season shift changed it
   topPick?: boolean;
+  tryHref?: string; // link to the Try on page with this colour picked
 }) {
   return (
     <li className={`cl-swatch${topPick ? " cl-top" : ""}`}>
@@ -107,6 +109,7 @@ export function SwatchCard({ name, hex, reason, before, topPick }: {
           <p>{reason}</p>
         </details>
       )}
+      {tryHref && <Link href={tryHref} className="cl-try">Try on</Link>}
     </li>
   );
 }

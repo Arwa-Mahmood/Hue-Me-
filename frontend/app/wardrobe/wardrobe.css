@@ -29,6 +29,7 @@
   border: 1px solid var(--hm-line-strong); background: var(--hm-surface-soft);
 }
 .wd-remove:hover { background: var(--hm-hover); }
+a.wd-remove { color: var(--hm-ink); text-decoration: none; }
 
 /* Category filter */
 .wd-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }

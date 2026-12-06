@@ -27,6 +27,8 @@ from wardrobe.router import router as wardrobe_router
 from wardrobe.store import init_wardrobe
 from history.router import router as history_router
 from history.store import init_history
+from activity.router import router as activity_router
+from activity.store import init_activity
 from preferences.router import router as preferences_router
 from preferences.store import init_preferences
 from preview.router import router as preview_router
@@ -59,6 +61,7 @@ app.include_router(profile_router)
 app.include_router(accessibility_router)
 app.include_router(wardrobe_router)
 app.include_router(history_router)
+app.include_router(activity_router)
 app.include_router(preferences_router)
 app.include_router(preview_router)
 app.include_router(analysis_router)
@@ -81,6 +84,7 @@ def startup():
     init_accessibility()
     init_wardrobe()
     init_history()
+    init_activity()
     init_preferences()
     seed_admin()
     init_analysis()

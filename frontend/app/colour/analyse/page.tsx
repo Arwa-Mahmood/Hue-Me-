@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import SpectrumPicker from "@/components/SpectrumPicker";
 import { colourApi } from "@/lib/colour";
+import { setSelfie } from "@/lib/selfie";
 import ColourShell, { Segment, errorText, handleAuthError } from "../ColourShell";
 
 type Mode = "photo" | "shade";
@@ -63,7 +64,8 @@ export default function AnalysePage() {
     }
   };
 
-  const analysePhoto = () => file && run(() => colourApi.uploadPhoto(file));
+  // The selfie is kept in this tab's memory too, so Try on can use it without asking again
+  const analysePhoto = () => file && run(() => colourApi.uploadPhoto(file).then(() => setSelfie(file)));
 
   const analyseShade = () => {
     const h = (hex.startsWith("#") ? hex : `#${hex}`).toUpperCase();

@@ -6,6 +6,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Category, MatchResult, colourApi } from "@/lib/colour";
+import { tryOnHref } from "@/lib/tryOnLink";
 import ColourShell, { Segment, errorText, handleAuthError } from "../ColourShell";
 
 const TAB_TEXT: Record<Category, string> = {
@@ -98,9 +99,16 @@ export default function MakeupPage() {
                           <p>{r.reason}</p>
                         </details>
                       </div>
-                      {r.buy_link ? (
-                        <a className="cl-button-ghost" href={r.buy_link} target="_blank" rel="noopener noreferrer">Buy</a>
-                      ) : <span />}
+                      <div className="cl-product-actions">
+                        {r.category.toLowerCase() === "lipstick" && (
+                          <Link className="cl-button-ghost" href={tryOnHref({
+                            kind: "lipstick", hex: r.shade_hex, name: `${r.product_name} (${r.shade_name})`,
+                          })}>Try on</Link>
+                        )}
+                        {r.buy_link && (
+                          <a className="cl-button-ghost" href={r.buy_link} target="_blank" rel="noopener noreferrer">Buy</a>
+                        )}
+                      </div>
                     </li>
                   ))}
                 </ul>

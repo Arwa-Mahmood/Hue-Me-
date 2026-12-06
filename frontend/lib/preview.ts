@@ -33,13 +33,15 @@ async function requestPreview(path: string, photo: File, fields: Record<string, 
   return URL.createObjectURL(await res.blob());
 }
 
+// `label` is what the user picked (e.g. "Velvet Lip (Brick)"); the backend saves it to their
+// try-on history after a successful preview (never the photo).
 export const previewApi = {
-  lipstick: (photo: File, hex: string, intensity = 0.7) =>
-    requestPreview("/preview/lipstick", photo, { hex, intensity: String(intensity) }),
-  glasses: (photo: File, style: FrameStyle, hex: string) =>
-    requestPreview("/preview/glasses", photo, { style, hex }),
+  lipstick: (photo: File, hex: string, intensity = 0.7, label = "") =>
+    requestPreview("/preview/lipstick", photo, { hex, intensity: String(intensity), label }),
+  glasses: (photo: File, style: FrameStyle, hex: string, label = "") =>
+    requestPreview("/preview/glasses", photo, { style, hex, label }),
   // recolours the clothes the person is wearing in the photo
-  clothes: (photo: File, hex: string) => requestPreview("/preview/clothes", photo, { hex }),
+  clothes: (photo: File, hex: string, label = "") => requestPreview("/preview/clothes", photo, { hex, label }),
 };
 
 // Kept for anything already using the old name

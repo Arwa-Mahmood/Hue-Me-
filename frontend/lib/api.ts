@@ -1,5 +1,6 @@
 // Small client for the Hue&Me FastAPI backend.
 // Set NEXT_PUBLIC_API_URL in .env.local (e.g. your Railway URL once deployed).
+import { setSelfie } from "@/lib/selfie";
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
 
@@ -46,6 +47,7 @@ export function saveSession(token: TokenOut, email: string) {
 }
 
 export function clearSession() {
+  setSelfie(null);
   [TOKEN_KEY, ROLE_KEY, EMAIL_KEY, NAME_KEY].forEach((k) => localStorage.removeItem(k));
 }
 

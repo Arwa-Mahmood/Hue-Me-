@@ -51,6 +51,9 @@
 .to-range input { accent-color: var(--hm-pink); }
 
 .to-swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Recommendation groups inside one picker (Matched for you, From your colours, ...) */
+.to-subgroup + .to-subgroup { margin-top: 12px; }
+.to-subhead { margin: 0 0 6px; font-size: 13.5px; color: var(--hm-muted); }
 .to-swatch {
   display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px 5px 6px; border-radius: 999px;
   border: 1px solid var(--hm-field-line); background: var(--hm-chip); font-size: 14.5px; cursor: pointer;

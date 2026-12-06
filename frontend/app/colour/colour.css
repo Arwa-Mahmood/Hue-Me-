@@ -91,6 +91,12 @@
 .cl-swatch-name { font-size: 15px; font-weight: 500; }
 .cl-swatch-hex { font-size: 13px; color: var(--hm-muted); font-variant-numeric: tabular-nums; }
 .cl-why { margin-top: 4px; font-size: 13.5px; }
+.cl-try {
+  display: inline-block; margin-top: 6px; padding: 3px 12px; border-radius: 999px; font-size: 13.5px;
+  border: 1px solid var(--hm-line-strong); color: var(--hm-ink); text-decoration: none; background: var(--hm-surface-soft);
+}
+.cl-try:hover { background: var(--hm-hover); }
+.cl-product-actions { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
 .cl-why summary { cursor: pointer; color: var(--hm-link); list-style: none; }
 .cl-why summary::-webkit-details-marker { display: none; }
 .cl-why summary::before { content: "ⓘ "; }

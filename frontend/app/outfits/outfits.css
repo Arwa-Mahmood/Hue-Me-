@@ -39,6 +39,7 @@
 .out-reasons li { display: flex; gap: 10px; align-items: flex-start; }
 .out-reasons .app-dot { margin-top: 3px; }
 .out-save { width: 100%; margin-top: 0; }
+a.out-save { display: block; text-align: center; text-decoration: none; }
 
 /* Saved outfits */
 .out-saved { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
@@ -51,6 +52,7 @@
 .out-saved-names { flex: 1; min-width: 180px; font-size: 15px; }
 .out-text-btn { padding: 6px 10px; border: 0; border-radius: 999px; background: none; color: var(--hm-link); font-size: 15px; }
 .out-text-btn:hover { background: var(--hm-hover); }
+a.out-text-btn { text-decoration: none; }
 .out-delete { color: var(--hm-danger); }
 
 /* One column: show the preview first so you see the outfit change as you pick */

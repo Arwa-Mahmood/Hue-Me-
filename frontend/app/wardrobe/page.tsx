@@ -3,6 +3,7 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ApiError, clearSession, getToken } from "@/lib/api";
+import { tryOnHref } from "@/lib/tryOnLink";
 import { CatalogueProduct, WardrobeItem, wardrobeApi } from "@/lib/wardrobe";
 import AppShell from "@/components/AppShell";
 import "../dashboard/dashboard.css";
@@ -146,7 +147,10 @@ export default function WardrobePage() {
             <section className="app-card app-pad" aria-labelledby="wd-mine">
               <div className="app-row">
                 <p className="app-label" id="wd-mine">My wardrobe</p>
-                <span className="app-muted app-small">{items.length} {items.length === 1 ? "piece" : "pieces"}</span>
+                <span className="app-muted app-small">
+                  {items.length} {items.length === 1 ? "piece" : "pieces"}
+                  {items.length > 0 && <> · <Link href="/outfits" className="app-link">Build an outfit</Link></>}
+                </span>
               </div>
               {items.length ? (
                 <ul className="wd-mine">
@@ -160,6 +164,14 @@ export default function WardrobePage() {
                           {i.colour_name ? ` · ${i.colour_name}` : ""}
                         </span>
                       </div>
+                      <Link
+                        className="wd-remove"
+                        href={tryOnHref({
+                          kind: "clothes", hex: i.colour_hex, name: i.colour_name ? `${i.name} (${i.colour_name})` : i.name,
+                        })}
+                      >
+                        Try on
+                      </Link>
                       <button
                         type="button"
                         className="wd-remove"

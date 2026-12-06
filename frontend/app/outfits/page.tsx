@@ -6,8 +6,10 @@ import AppShell from "@/components/AppShell";
 import ProfileGate from "@/components/ProfileGate";
 import { useProfile } from "@/components/useProfile";
 import { useRecommendations } from "@/components/useRecommendations";
+import { OutfitPiece, SavedOutfit, outfitMainPiece, outfitsApi, pieceName } from "@/lib/activity";
 import { MATCH_LABEL, Palette, explainMatch, matchColour } from "@/lib/colourMatch";
 import type { Profile } from "@/lib/profile";
+import { tryOnHref } from "@/lib/tryOnLink";
 import { CatalogueProduct, WardrobeItem, wardrobeApi } from "@/lib/wardrobe";
 import OutfitFigure from "./OutfitFigure";
 import "./outfits.css";
@@ -23,33 +25,28 @@ const SLOTS: { slot: Slot; category: string; label: string }[] = [
 ];
 
 // One clothing piece in one colour, from the user's wardrobe or the catalogue
-interface Piece {
-  key: string;
-  name: string;
-  colourName: string | null;
-  hex: string;
-  slot: Slot;
-}
-
+type Piece = OutfitPiece;
 type Outfit = Partial<Record<Slot, Piece>>;
 type Source = "wardrobe" | "catalogue";
 
-interface SavedOutfit {
-  id: string;
-  pieces: Piece[];
-}
-
-// Saved outfits stay in this browser: there is no outfits table on the backend yet.
-const SAVED_KEY = "hueme_outfits";
-const readSaved = (): SavedOutfit[] => {
+// Outfits used to be saved in the browser only. Move any old ones to the account once.
+const OLD_SAVED_KEY = "hueme_outfits";
+async function moveOldOutfits(): Promise<boolean> {
+  let old: { pieces?: { key: string; name: string; colourName?: string | null; hex: string; slot: Slot }[] }[] = [];
   try {
-    const list = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]");
-    return Array.isArray(list) ? list.filter((o) => Array.isArray(o?.pieces)) : [];
+    old = JSON.parse(localStorage.getItem(OLD_SAVED_KEY) || "[]");
   } catch {
-    return [];
+    /* unreadable: nothing to move */
   }
-};
-const writeSaved = (list: SavedOutfit[]) => localStorage.setItem(SAVED_KEY, JSON.stringify(list));
+  if (!Array.isArray(old) || !old.length) return false;
+  localStorage.removeItem(OLD_SAVED_KEY); // first, so the move can't run twice
+  for (const o of [...old].reverse()) {
+    if (!Array.isArray(o?.pieces) || !o.pieces.length) continue;
+    await outfitsApi.save(o.pieces.map((p) => ({ key: p.key, name: p.name, colour_name: p.colourName ?? null, hex: p.hex, slot: p.slot })))
+      .catch(() => {});
+  }
+  return true;
+}
 
 const slotFor = (category: string) =>
   SLOTS.find((s) => s.category.toLowerCase() === category.toLowerCase())?.slot;
@@ -57,7 +54,7 @@ const slotFor = (category: string) =>
 function fromWardrobe(items: WardrobeItem[]): Piece[] {
   return items.flatMap((i) => {
     const slot = slotFor(i.category);
-    return slot ? [{ key: `w${i.item_id}`, name: i.name, colourName: i.colour_name, hex: i.colour_hex, slot }] : [];
+    return slot ? [{ key: `w${i.item_id}`, name: i.name, colour_name: i.colour_name, hex: i.colour_hex, slot }] : [];
   });
 }
 
@@ -65,12 +62,10 @@ function fromCatalogue(products: CatalogueProduct[]): Piece[] {
   return products.flatMap((p) => {
     const slot = slotFor(p.category);
     return slot
-      ? p.colours.map((c) => ({ key: `c${p.product_id}${c.hex}`, name: p.name, colourName: c.name, hex: c.hex, slot }))
+      ? p.colours.map((c) => ({ key: `c${p.product_id}${c.hex}`, name: p.name, colour_name: c.name, hex: c.hex, slot }))
       : [];
   });
 }
-
-const pieceName = (p: Piece) => (p.colourName ? `${p.name} (${p.colourName})` : p.name);
 
 // Outfit Builder: put an outfit together from your wardrobe (or the catalogue) and see which
 // pieces suit your colours, and why.
@@ -93,10 +88,14 @@ function OutfitBuilder({ profile }: { profile: Profile }) {
   const [source, setSource] = useState<Source>("wardrobe");
   const [outfit, setOutfit] = useState<Outfit>({});
   const [onlySuits, setOnlySuits] = useState(false);
-  // Only rendered in the browser (after the profile loads), so localStorage is available
-  const [saved, setSaved] = useState<SavedOutfit[]>(readSaved);
+  const [saved, setSaved] = useState<SavedOutfit[]>([]);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
+    moveOldOutfits()
+      .then(() => outfitsApi.list())
+      .then(setSaved)
+      .catch(() => setSaveError("Couldn't load your saved outfits."));
     Promise.all([wardrobeApi.list(), wardrobeApi.catalogue()])
       .then(([mine, catalogue]) => {
         setPieces({ wardrobe: fromWardrobe(mine), catalogue: fromCatalogue(catalogue) });
@@ -130,16 +129,24 @@ function OutfitBuilder({ profile }: { profile: Profile }) {
   const chosen = SLOTS.map((s) => outfit[s.slot]).filter((p): p is Piece => !!p);
 
   const save = () => {
-    const next = [{ id: crypto.randomUUID(), pieces: chosen }, ...saved];
-    setSaved(next);
-    writeSaved(next);
+    setSaveError(null);
+    outfitsApi.save(chosen)
+      .then((o) => setSaved((list) => [o, ...list]))
+      .catch((err: Error) => setSaveError(`Couldn't save the outfit: ${err.message}`));
   };
-  const remove = (id: string) => {
-    const next = saved.filter((s) => s.id !== id);
-    setSaved(next);
-    writeSaved(next);
+  const remove = (id: number) => {
+    setSaveError(null);
+    outfitsApi.remove(id)
+      .then(() => setSaved((list) => list.filter((s) => s.outfit_id !== id)))
+      .catch((err: Error) => setSaveError(`Couldn't delete the outfit: ${err.message}`));
   };
   const wearAgain = (s: SavedOutfit) => setOutfit(Object.fromEntries(s.pieces.map((p) => [p.slot, p])));
+  // The try-on recolours the top (or dress / jacket) in the photo
+  const tryHref = (pieces: Piece[]) => {
+    const main = outfitMainPiece(pieces);
+    return main ? tryOnHref({ kind: "clothes", hex: main.hex, name: `Outfit: ${pieces.map(pieceName).join(", ")}` }) : null;
+  };
+  const chosenTry = tryHref(chosen);
 
   return (
     <>
@@ -212,6 +219,8 @@ function OutfitBuilder({ profile }: { profile: Profile }) {
             <button type="button" className="app-button out-save" onClick={save} disabled={!chosen.length}>
               Save outfit
             </button>
+            {chosenTry && <Link href={chosenTry} className="app-button out-save">Try this outfit on</Link>}
+            {saveError && <p className="app-error app-small" role="alert">{saveError}</p>}
           </aside>
         </div>
       )}
@@ -221,17 +230,18 @@ function OutfitBuilder({ profile }: { profile: Profile }) {
           <p className="app-label" id="out-saved">Saved outfits</p>
           <ul className="out-saved">
             {saved.map((s) => (
-              <li key={s.id}>
+              <li key={s.outfit_id}>
                 <span className="out-saved-dots" aria-hidden="true">
                   {s.pieces.map((p) => <span key={p.key} className="app-dot" style={{ backgroundColor: p.hex }} />)}
                 </span>
                 <span className="out-saved-names">{s.pieces.map(pieceName).join(", ")}</span>
                 <button type="button" className="out-text-btn" onClick={() => wearAgain(s)}>Wear again</button>
-                <button type="button" className="out-text-btn out-delete" onClick={() => remove(s.id)}>Delete</button>
+                {tryHref(s.pieces) && <Link className="out-text-btn" href={tryHref(s.pieces)!}>Try on</Link>}
+                <button type="button" className="out-text-btn out-delete" onClick={() => remove(s.outfit_id)}>Delete</button>
               </li>
             ))}
           </ul>
-          <p className="app-muted app-small">Saved outfits are kept in this browser.</p>
+          <p className="app-muted app-small">Saved to your account. They also show in Try on and History.</p>
         </section>
       )}
     </>
@@ -273,7 +283,7 @@ function SlotPicker({
           <span className="out-item-colour" style={{ backgroundColor: piece.hex }} aria-hidden="true" />
           <span className="out-item-name">
             {piece.name}
-            {piece.colourName && <span className="out-item-colour-name">{piece.colourName}</span>}
+            {piece.colour_name && <span className="out-item-colour-name">{piece.colour_name}</span>}
           </span>
           <span className={`out-badge out-badge-${match.kind}`}>{MATCH_LABEL[match.kind]}</span>
         </button>
