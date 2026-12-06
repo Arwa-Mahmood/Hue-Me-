@@ -13,7 +13,7 @@ def _conn():
 
 def init_analysis():
     """US10: remember whether the user corrected their detected tone.
-    R11: remember the face shape (detected from a selfie or picked by hand)."""
+    FR11: remember the face shape (detected from a selfie or picked by hand)."""
     with _conn() as c:
         c.execute("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS corrected BOOLEAN NOT NULL DEFAULT FALSE")
         c.execute("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS face_shape TEXT")
@@ -22,7 +22,6 @@ def init_analysis():
 def set_corrected(user_id, corrected: bool):
     with _conn() as c:
         c.execute("UPDATE profiles SET corrected = %s WHERE user_id = %s", (corrected, user_id))
-        c.execute("ALTER TABLE profiles ADD COLUMN IF NOT EXISTS face_shape TEXT")
 
 
 def get_corrected(user_id) -> bool:
@@ -49,6 +48,19 @@ def save_correction(user_id, undertone, depth, season):
                                    corrected = TRUE, updated_at = now()
                WHERE user_id = %s""",
             (undertone, depth, season, user_id))
+
+
+_SHADE_SQL = """SELECT ps.shade_id, ps.shade_name, ps.shade_hex, ps.lab_l, ps.lab_a, ps.lab_b,
+                      ps.undertone, p.product_id, p.brand, p.name AS product_name,
+                      p.category, p.product_type, p.buy_link
+               FROM product_shades ps
+               JOIN products p ON p.product_id = ps.product_id"""
+
+
+def get_all_shades():
+    """Every shade of every product, in one query (makeup page loads all tabs at once)."""
+    with _conn() as c:
+        return c.execute(_SHADE_SQL).fetchall()
 
 
 def get_shades(category):
