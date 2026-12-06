@@ -1,4 +1,5 @@
 import sys
+import threading
 from pathlib import Path
 from dotenv import load_dotenv
 # backend/.env holds DATABASE_URL (Railway), JWT_SECRET and email settings. Never commit it.
@@ -83,3 +84,16 @@ def startup():
     init_preferences()
     seed_admin()
     init_analysis()
+    # Load the photo models in the background, so the first selfie after a deploy or restart
+    # doesn't wait for them (the first load is slow on a small server).
+    threading.Thread(target=_warm_models, daemon=True).start()
+
+
+def _warm_models():
+    from cv import photo
+    from preview import face
+    for load in (photo._get_landmarker, face._get_segmenter):
+        try:
+            load()
+        except Exception as err:  # a missing model only matters when someone uploads a photo
+            print(f"Model warm-up skipped: {err}")
