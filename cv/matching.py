@@ -32,6 +32,18 @@ def shade_lab(shade):
     return hex_to_lab(shade["shade_hex"])
 
 
+def _usable(shades):
+    """Skip shades whose colour can't be read, so one bad product can't break matching."""
+    good = []
+    for s in shades:
+        try:
+            shade_lab(s)
+        except (ValueError, TypeError, AttributeError):
+            continue
+        good.append(s)
+    return good
+
+
 def match_score(de, scale=10.0):
     """0-100 score for the UI: ΔE 0 -> 100, ΔE 3 -> 70 (skin), ΔE 10+ -> 0."""
     return round(max(0.0, 100.0 - de * scale), 1)
@@ -94,6 +106,7 @@ def match_products(category, analysis, shades, limit=10, threshold=CLOSE_MATCH):
     cat = category.lower()
     if cat not in CATEGORIES:
         raise ValueError(f"category must be one of {', '.join(sorted(CATEGORIES))}")
+    shades = _usable(shades)
     if cat in SKIN_CATEGORIES:
         out = rank_skin_matches(tuple(analysis["lab"]), shades, threshold, limit,
                                 user_undertone=analysis.get("undertone"))

@@ -1,16 +1,22 @@
-import bcrypt, jwt, os
+import bcrypt, hashlib, jwt, os
 from datetime import datetime, timedelta
 
 SECRET = os.getenv("JWT_SECRET")
+MAX_PASSWORD_BYTES = 72  # bcrypt can't take more
 
 def hash_password(p: str) -> str:
     return bcrypt.hashpw(p.encode(), bcrypt.gensalt()).decode()
 
 def verify_password(p: str, h: str) -> bool:
-    return bcrypt.checkpw(p.encode(), h.encode())
+    raw = p.encode()
+    return len(raw) <= MAX_PASSWORD_BYTES and bcrypt.checkpw(raw, h.encode())
 
-def create_token(user_id: int, role: str) -> str:
-    payload = {"sub": str(user_id), "role": role,
+def password_stamp(user) -> str:
+    """Changes whenever the password does, so a reset (or a deleted account) ends old logins."""
+    return hashlib.sha256(user["password_hash"].encode()).hexdigest()[:16]
+
+def create_token(user) -> str:
+    payload = {"sub": user["email"], "role": user["role"], "pwd": password_stamp(user),
                "exp": datetime.utcnow() + timedelta(hours=12)}
     return jwt.encode(payload, SECRET, algorithm="HS256")
 

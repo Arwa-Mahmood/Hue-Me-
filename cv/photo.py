@@ -12,12 +12,14 @@ the Dockerfile downloads it to cv/models/; locally run
     python cv/photo.py --download-model
 or set FACE_LANDMARKER_MODEL to its path.
 """
+import io
 import os
 import threading
 from pathlib import Path
 
 import cv2
 import numpy as np
+from PIL import Image
 
 try:
     from cv.color import analyse_hex, rgb_to_hex
@@ -32,6 +34,7 @@ MODEL_PATH = Path(os.getenv("FACE_LANDMARKER_MODEL",
                             Path(__file__).resolve().parent / "models" / "face_landmarker.task"))
 
 MAX_BYTES = 8 * 1024 * 1024     # 8 MB upload limit
+MAX_PIXELS = 64_000_000         # a small file can still unpack to gigabytes
 MAX_SIDE = 1024                 # downscale big photos (faster, same colour)
 MIN_FACE_PX = 80                # face narrower than this -> too small to read
 
@@ -52,6 +55,17 @@ class PhotoError(ValueError):
 
 
 # ---------- decoding ----------
+def check_pixels(data: bytes) -> str | None:
+    """Read only the image's header. Returns "too_large", "invalid_image", or None if it's fine."""
+    try:
+        with Image.open(io.BytesIO(data), formats=["JPEG", "PNG", "WEBP"]) as im:
+            return "too_large" if im.width * im.height > MAX_PIXELS else None
+    except Image.DecompressionBombError:
+        return "too_large"
+    except Exception:
+        return "invalid_image"
+
+
 def decode_image(data: bytes) -> np.ndarray:
     """JPG/PNG bytes -> RGB array, in memory only."""
     if not data:
@@ -60,6 +74,11 @@ def decode_image(data: bytes) -> np.ndarray:
         raise PhotoError("too_large", "Please upload a photo under 8 MB.")
     if not (data[:3] == b"\xff\xd8\xff" or data[:8] == b"\x89PNG\r\n\x1a\n"):
         raise PhotoError("invalid_image", "Please upload a JPG or PNG photo.")
+    problem = check_pixels(data)
+    if problem == "too_large":
+        raise PhotoError("too_large", "That photo's dimensions are too big. Try a smaller one.")
+    if problem:
+        raise PhotoError("invalid_image", "We couldn't read that image. Try another JPG or PNG.")
     bgr = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
     if bgr is None:
         raise PhotoError("invalid_image", "We couldn't read that image. Try another JPG or PNG.")

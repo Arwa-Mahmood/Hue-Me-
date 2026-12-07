@@ -29,7 +29,7 @@ def verify_signup(data: VerifyIn):
     user = store.create_user(email, pending["password_hash"], "user",
                              pending["name"], pending["phone_number"])
     store.delete_pending(email)
-    return TokenOut(access_token=create_token(email, user["role"]), role=user["role"])
+    return TokenOut(access_token=create_token(user), role=user["role"])
 
 
 @router.post("/login", response_model=TokenOut)
@@ -37,7 +37,9 @@ def login(data: LoginIn):
     user = store.get_user(data.email.lower())
     if not user or not verify_password(data.password, user["password_hash"]):
         raise HTTPException(401, "Invalid email or password")
-    return TokenOut(access_token=create_token(user["email"], user["role"]), role=user["role"])
+    if user["is_active"] is False:
+        raise HTTPException(403, "Account deactivated")
+    return TokenOut(access_token=create_token(user), role=user["role"])
 
 
 @router.post("/forgot-password")

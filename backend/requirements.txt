@@ -13,6 +13,8 @@ psycopg2-binary==2.9.13
 python-dotenv==1.2.3
 # MediaPipe FaceLandmarker (Tasks API). Brings numpy + opencv-contrib-python with it.
 mediapipe==0.10.32
+# Reads a photo's size before it's decoded (cv/photo.py)
+pillow==13.0.0
 # Needed by FastAPI for file uploads (POST /analysis/photo)
 python-multipart==0.0.32
 # Time-zone data for zoneinfo (Asia/Karachi) on slim Linux images

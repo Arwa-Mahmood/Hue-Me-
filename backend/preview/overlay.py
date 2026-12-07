@@ -18,6 +18,8 @@ method above is the fallback.
 import cv2
 import numpy as np
 
+from cv.photo import check_pixels
+
 MAX_SIDE = 1600  # resize big phone photos first: faster, and plenty for a preview
 
 
@@ -26,6 +28,11 @@ class PreviewError(ValueError):
 
 
 def decode_image(data: bytes) -> np.ndarray:
+    problem = check_pixels(data)
+    if problem == "too_large":
+        raise PreviewError("That photo's dimensions are too big. Try a smaller one.")
+    if problem:
+        raise PreviewError("That file isn't a photo we can read. Use a JPG or PNG.")
     img = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
     if img is None:
         raise PreviewError("That file isn't a photo we can read. Use a JPG or PNG.")
