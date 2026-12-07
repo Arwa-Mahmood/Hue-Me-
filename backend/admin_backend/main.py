@@ -1,5 +1,7 @@
+import re
+
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, model_validator
+from pydantic import BaseModel, field_validator, model_validator
 from cv.color import hex_to_lab   # Arwa's colour module
 from .database import get_db_connection
 
@@ -14,10 +16,20 @@ class ShadeCreate(BaseModel):
     lab_b: float | None = None
     undertone: str | None = None
 
+    @field_validator("shade_hex")
+    @classmethod
+    def check_hex(cls, v):
+        # A bad colour here would break makeup matching for every user
+        m = re.fullmatch(r"#?([0-9A-Fa-f]{6})", v.strip())
+        if not m:
+            raise ValueError("Shade colour must be a 6-digit hex code like #B5485D")
+        return "#" + m.group(1).upper()
+
     @model_validator(mode="after")
     def fill_lab_from_hex(self):
-        # LAB not sent (or sent as 0,0,0): calculate it from the hex code
-        if not any((self.lab_l, self.lab_a, self.lab_b)):
+        # LAB not fully sent (or sent as 0,0,0): calculate it from the hex code
+        lab = (self.lab_l, self.lab_a, self.lab_b)
+        if None in lab or not any(lab):
             self.lab_l, self.lab_a, self.lab_b = (round(v, 2) for v in hex_to_lab(self.shade_hex))
         return self
 

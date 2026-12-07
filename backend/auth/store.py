@@ -21,6 +21,8 @@ def init_db():
                 email TEXT PRIMARY KEY,
                 password_hash TEXT NOT NULL
             )""")
+        c.execute("ALTER TABLE otps ADD COLUMN IF NOT EXISTS tries INTEGER NOT NULL DEFAULT 0")
+        c.execute("ALTER TABLE otps ADD COLUMN IF NOT EXISTS tries_since TIMESTAMP")
         c.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS phone_number TEXT")
         c.execute("ALTER TABLE pending_users ADD COLUMN IF NOT EXISTS name TEXT")
         c.execute("ALTER TABLE pending_users ADD COLUMN IF NOT EXISTS phone_number TEXT")
@@ -48,12 +50,27 @@ def update_password(email, password_hash):
         c.execute("UPDATE users SET password_hash = %s WHERE email = %s",
                   (password_hash, email))
 
-def save_otp(key, code_hash, expires_at):
+def save_otp(key, code_hash, expires_at, now, reset_before):
+    """Save a new code. The wrong-try count carries over unless it started before reset_before."""
     with _conn() as c:
         c.execute(
-            "INSERT INTO otps (key, code_hash, expires_at) VALUES (%s, %s, %s) "
-            "ON CONFLICT (key) DO UPDATE SET code_hash = EXCLUDED.code_hash, "
-            "expires_at = EXCLUDED.expires_at", (key, code_hash, expires_at))
+            """INSERT INTO otps (key, code_hash, expires_at, tries, tries_since)
+               VALUES (%s, %s, %s, 0, %s)
+               ON CONFLICT (key) DO UPDATE SET
+                   code_hash = EXCLUDED.code_hash, expires_at = EXCLUDED.expires_at,
+                   tries = CASE WHEN COALESCE(otps.tries_since <= %s, TRUE)
+                                THEN 0 ELSE otps.tries END,
+                   tries_since = CASE WHEN COALESCE(otps.tries_since <= %s, TRUE)
+                                      THEN EXCLUDED.tries_since ELSE otps.tries_since END""",
+            (key, code_hash, expires_at, now, reset_before, reset_before))
+
+def use_otp_try(key, max_tries):
+    """Use up one try and return the code's hash, or None when there are no tries left."""
+    with _conn() as c:
+        row = c.execute(
+            "UPDATE otps SET tries = tries + 1 WHERE key = %s AND tries < %s RETURNING code_hash",
+            (key, max_tries)).fetchone()
+        return row["code_hash"] if row else None
 
 def get_otp(key):
     with _conn() as c:
@@ -61,9 +78,10 @@ def get_otp(key):
             "SELECT code_hash, expires_at FROM otps WHERE key = %s", (key,)
         ).fetchone()
 
-def delete_otp(key):
+def delete_otp(key, code_hash):
     with _conn() as c:
-        c.execute("DELETE FROM otps WHERE key = %s", (key,))
+        return c.execute("DELETE FROM otps WHERE key = %s AND code_hash = %s",
+                         (key, code_hash)).rowcount == 1
 
 def save_pending(email, password_hash, name=None, phone_number=None):
     with _conn() as c:
